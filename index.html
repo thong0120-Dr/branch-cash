@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Cash Flow - ลงค่าใช้จ่ายรายสาขา (Cloud Sync)</title>
+  <title>Cash Flow v4.0 - บันทึกรับ-จ่ายรายสาขา (Cloud Sync)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -245,6 +245,44 @@
       text-transform: uppercase;
     }
 
+    /* TYPE SWITCHER (EXPENSE / INCOME) */
+    .type-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .type-btn {
+      padding: 11px 8px;
+      border: 2px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .type-btn.active-expense {
+      background: #ffffff;
+      color: #dc2626;
+      border-color: #fca5a5;
+      box-shadow: 0 2px 6px rgba(220,38,38,0.12);
+    }
+    .type-btn.active-income {
+      background: #ffffff;
+      color: #059669;
+      border-color: #6ee7b7;
+      box-shadow: 0 2px 6px rgba(5,150,105,0.15);
+    }
+
     /* BRANCH GRID */
     .branch-grid {
       display: grid;
@@ -276,6 +314,11 @@
       color: #ffffff;
       border-color: #2563eb;
       box-shadow: 0 3px 8px rgba(37,99,235,0.3);
+    }
+    .branch-btn.selected.income-mode {
+      background: #059669;
+      border-color: #059669;
+      box-shadow: 0 3px 8px rgba(5,150,105,0.3);
     }
 
     /* PAYMENT GRID */
@@ -399,10 +442,18 @@
       gap: 8px;
       box-shadow: 0 4px 12px rgba(37,99,235,0.25);
       margin-top: 6px;
+      transition: background 0.15s, transform 0.1s;
     }
     .btn-submit:active {
       background: #1d4ed8;
       transform: scale(0.99);
+    }
+    .btn-submit.income-mode {
+      background: #059669;
+      box-shadow: 0 4px 12px rgba(5,150,105,0.28);
+    }
+    .btn-submit.income-mode:active {
+      background: #047857;
     }
 
     /* KPI */
@@ -422,6 +473,16 @@
       padding: 14px 16px;
       border-radius: 14px;
       border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+    .kpi-card.kpi-income {
+      border-top: 3px solid #10b981;
+    }
+    .kpi-card.kpi-expense {
+      border-top: 3px solid #ef4444;
+    }
+    .kpi-card.kpi-net {
+      border-top: 3px solid #2563eb;
     }
     .kpi-label {
       font-size: 11px;
@@ -430,37 +491,104 @@
       text-transform: uppercase;
     }
     .kpi-value {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
       color: #0f172a;
       margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-split {
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-variant-numeric: tabular-nums;
     }
     .kpi-sub {
       font-size: 11px;
       color: #94a3b8;
     }
 
+    /* SUMMARY TABLE (INCOME - EXPENSE BY BRANCH & TOTAL) */
+    .summary-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      padding: 9px 8px;
+      text-align: right;
+      border-bottom: 1.5px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .summary-table th:first-child,
+    .summary-table td:first-child {
+      text-align: left;
+      padding-left: 10px;
+    }
+    .summary-table td {
+      padding: 9px 8px;
+      text-align: right;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+    .summary-table tr.branch-row:hover {
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .summary-table tr.row-subtotal td {
+      background: #f8fafc;
+      font-weight: 700;
+      border-top: 1.5px dashed #cbd5e1;
+      color: #334155;
+    }
+    .summary-table tr.row-total td {
+      background: #eff6ff;
+      font-weight: 800;
+      border-top: 2px solid #93c5fd;
+      border-bottom: none;
+      color: #0f172a;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    .text-income { color: #059669; font-weight: 700; }
+    .text-expense { color: #dc2626; font-weight: 700; }
+    .text-zero { color: #94a3b8; font-weight: 500; }
+
     /* BRANCH STATS */
     .branch-stat-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr;
+      gap: 10px;
     }
-    @media (min-width: 600px) {
+    @media (min-width: 460px) {
       .branch-stat-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
       }
     }
-    @media (min-width: 800px) {
+    @media (min-width: 760px) {
       .branch-stat-grid {
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
     }
     .branch-stat-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
-      padding: 10px;
+      padding: 12px;
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -470,24 +598,38 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
     .branch-stat-name {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: #1e293b;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 4px;
+      padding-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
     .branch-stat-row {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 11.5px;
       margin-bottom: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .branch-stat-sub {
+      font-size: 10px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      padding-left: 6px;
+      font-variant-numeric: tabular-nums;
     }
     .branch-stat-total {
       margin-top: 6px;
-      padding-top: 4px;
+      padding-top: 6px;
       border-top: 1px dashed #cbd5e1;
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 12.5px;
       color: #0f172a;
     }
 
@@ -528,6 +670,16 @@
       color: #ffffff;
       border-color: #2563eb;
     }
+    .pill-btn.active-income {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+    .pill-btn.active-expense {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
 
     /* HISTORY LIST */
     .history-item {
@@ -536,6 +688,7 @@
       justify-content: space-between;
       padding: 12px 14px;
       border-bottom: 1px solid #f1f5f9;
+      gap: 8px;
     }
     .history-item:last-child {
       border-bottom: none;
@@ -543,7 +696,9 @@
     .h-left {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
     }
     .h-branch {
       font-size: 13px;
@@ -551,13 +706,25 @@
       color: #1e293b;
       display: flex;
       align-items: center;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 5px;
     }
     .h-tag {
       font-size: 10px;
       padding: 1px 6px;
       border-radius: 6px;
       font-weight: 600;
+      white-space: nowrap;
+    }
+    .tag-income {
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
+    .tag-expense {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
     }
     .tag-transfer {
       background: #eff6ff;
@@ -568,7 +735,7 @@
       color: #b45309;
     }
     .h-desc {
-      font-size: 11px;
+      font-size: 11.5px;
       color: #64748b;
     }
     .h-date {
@@ -579,12 +746,21 @@
       text-align: right;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .h-amount {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .h-amount.amt-income {
+      color: #059669;
+    }
+    .h-amount.amt-expense {
+      color: #dc2626;
     }
     .btn-del {
       background: none;
@@ -639,6 +815,8 @@
       background: #ffffff;
       width: 100%;
       max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
       border-radius: 20px;
       padding: 20px;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
@@ -672,9 +850,9 @@
           <div class="brand-text">
             <div class="brand-title-wrap">
               <span class="brand-title">Cash Flow</span>
-              <span class="badge-ver">v3.0</span>
+              <span class="badge-ver">v4.0</span>
             </div>
-            <div class="brand-sub">ลงค่าใช้จ่าย & สรุปยอดรายสาขา</div>
+            <div class="brand-sub">บันทึกรับ-จ่าย & สรุปยอดรายสาขา</div>
           </div>
         </div>
 
@@ -715,9 +893,22 @@
     <!-- ================= TAB 1: FORM ================= -->
     <div class="tab-content active" id="tabContentEntry">
       <div class="card">
-        <div class="card-title">ลงค่าใช้จ่ายให้แต่ละสาขา</div>
+        <div class="card-title">
+          <span id="entryCardTitle">ลงค่าใช้จ่ายให้แต่ละสาขา</span>
+        </div>
 
         <form id="expenseForm" onsubmit="saveExpense(event)">
+
+          <!-- 0. เลือกประเภทรายการ (ค่าเริ่มต้น: ค่าใช้จ่ายขึ้นก่อน) -->
+          <div class="type-switcher">
+            <button type="button" class="type-btn active-expense" id="btnTypeExpense" onclick="selectTxType('expense')">
+              <span>🔴</span> รายจ่าย (ค่าใช้จ่าย)
+            </button>
+            <button type="button" class="type-btn" id="btnTypeIncome" onclick="selectTxType('income')">
+              <span>🟢</span> รายรับ (รายได้)
+            </button>
+          </div>
+          <input type="hidden" id="selectedTxType" value="expense">
           
           <!-- 1. เลือกสาขา (ปุ่มฝังใน HTML ถาวร 100%) -->
           <div class="form-group">
@@ -751,9 +942,9 @@
             <input type="hidden" id="selectedBranch" value="สาขาเชียงใหม่">
           </div>
 
-          <!-- 2. รูปแบบการจ่ายเงิน -->
+          <!-- 2. รูปแบบการจ่ายเงิน / ช่องทางรับเงิน -->
           <div class="form-group">
-            <label class="form-label">รูปแบบการจ่ายเงิน *</label>
+            <label class="form-label" id="paymentMethodLabel">รูปแบบการจ่ายเงิน *</label>
             <div class="payment-grid">
               <button type="button" class="payment-btn selected-transfer" id="btnTransfer" onclick="selectPaymentMethod('เงินโอน')">
                 <span>📱</span> เงินโอน
@@ -789,7 +980,7 @@
               <input type="date" id="inputDate" required class="form-input">
             </div>
             <div>
-              <label class="form-label">หมวดหมู่</label>
+              <label class="form-label" id="categoryLabel">หมวดหมู่ค่าใช้จ่าย</label>
               <select id="selectCategory" class="form-select">
                 <option value="ค่าน้ำมันเชื้อเพลิง">⛽ ค่าน้ำมัน</option>
                 <option value="ค่างวด">🚘 ค่างวด</option>
@@ -817,8 +1008,8 @@
           </div>
 
           <!-- SUBMIT -->
-          <button type="submit" class="btn-submit">
-            <span>💾 บันทึกค่าใช้จ่าย</span>
+          <button type="submit" class="btn-submit" id="entrySubmitBtn">
+            <span id="entrySubmitText">💾 บันทึกค่าใช้จ่าย</span>
           </button>
         </form>
       </div>
@@ -839,6 +1030,7 @@
           <div style="display: flex; gap: 6px; align-items: center;">
             <select id="filterDashBranch" onchange="renderDashboard()" class="form-select" style="width: auto; padding: 5px 8px; font-size: 11px;">
               <option value="ALL">ทุกสาขา + ส่วนตัว</option>
+              <option value="BIZ_ONLY">เฉพาะ 5 สาขาธุรกิจ</option>
               <option value="สาขาเชียงใหม่">เชียงใหม่</option>
               <option value="สาขาลำพูน">ลำพูน</option>
               <option value="สาขาลำปาง">ลำปาง</option>
@@ -865,30 +1057,61 @@
         </div>
       </div>
 
+      <!-- KPI 3 การ์ด: รายรับรวม / รายจ่ายรวม / คงเหลือสุทธิ -->
       <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">ยอดใช้จ่ายรวม</div>
-          <div class="kpi-value" id="dashTotal" style="color: #0f172a;">฿0.00</div>
-          <div class="kpi-sub" id="dashCount">0 รายการ</div>
+        <div class="kpi-card kpi-income">
+          <div class="kpi-label" style="color: #059669;">🟢 รายรับรวม (รายได้)</div>
+          <div class="kpi-value" id="dashIncome" style="color: #059669;">฿0.00</div>
+          <div class="kpi-split" id="dashIncomeSplit">โอน: ฿0 | สด: ฿0</div>
+          <div class="kpi-sub" id="dashIncomeCount">0 รายการ</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label" style="color: #2563eb;">จ่ายผ่านเงินโอน 📱</div>
-          <div class="kpi-value" id="dashTransfer" style="color: #1d4ed8;">฿0.00</div>
-          <div class="kpi-sub" id="dashTransferRatio">0%</div>
+        <div class="kpi-card kpi-expense">
+          <div class="kpi-label" style="color: #dc2626;">🔴 รายจ่ายรวม (ค่าใช้จ่าย)</div>
+          <div class="kpi-value" id="dashExpense" style="color: #dc2626;">฿0.00</div>
+          <div class="kpi-split" id="dashExpenseSplit">โอน: ฿0 | สด: ฿0</div>
+          <div class="kpi-sub" id="dashExpenseCount">0 รายการ</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label" style="color: #d97706;">จ่ายเป็นเงินสด 💵</div>
-          <div class="kpi-value" id="dashCash" style="color: #b45309;">฿0.00</div>
-          <div class="kpi-sub" id="dashCashRatio">0%</div>
+        <div class="kpi-card kpi-net">
+          <div class="kpi-label" style="color: #1d4ed8;">💰 คงเหลือสุทธิ (รับ − จ่าย)</div>
+          <div class="kpi-value" id="dashNet" style="color: #0f172a;">฿0.00</div>
+          <div class="kpi-split" id="dashNetSplit">สุทธิโอน: ฿0 | สด: ฿0</div>
+          <div class="kpi-sub" id="dashCount">รวม 0 รายการ</div>
         </div>
       </div>
 
+      <!-- ตารางสรุปรับ-จ่าย เปรียบเทียบแต่ละสาขา + รวมทุกสาขา -->
+      <div class="card">
+        <div class="card-title" style="flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <span>📊 สรุปรับ-จ่าย รายสาขา & รวมทั้งหมด</span>
+            <span id="dashTablePeriodBadge" style="font-size: 10.5px; font-weight: 700; color: #1d4ed8; background: #eff6ff; padding: 2px 8px; border-radius: 6px;">เดือนนี้</span>
+          </div>
+          <button type="button" onclick="openExportModal()" style="font-size: 11px; padding: 4px 8px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; cursor: pointer; color: #1e40af; font-weight: 600;">
+            📥 ส่งออก Excel
+          </button>
+        </div>
+        <div class="summary-table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>สาขา</th>
+                <th style="color: #059669;">รายรับ</th>
+                <th style="color: #dc2626;">รายจ่าย</th>
+                <th style="color: #1d4ed8;">คงเหลือ</th>
+              </tr>
+            </thead>
+            <tbody id="branchSummaryTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- การ์ดรายละเอียดแยกโอน / สด รายสาขา -->
       <div class="card">
         <div class="card-title">
-          <span>ยอดเงินที่ใช้ไปแยกรายสาขา</span>
-          <button type="button" onclick="openExportModal()" style="font-size: 11px; padding: 4px 8px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; cursor: pointer; color: #1e40af;">
-            📥 ส่งออกไฟล์
-          </button>
+          <span>🏢 รายละเอียดรับ-จ่าย (โอน / สด) รายสาขา</span>
+          <span style="font-size: 10.5px; font-weight: 500; color: #64748b;">แตะสาขาเพื่อส่งออก Excel</span>
         </div>
         <div class="branch-stat-grid" id="branchStatGrid">
           <!-- Rendered via JS -->
@@ -900,15 +1123,24 @@
     <!-- ================= TAB 3: HISTORY ================= -->
     <div class="tab-content" id="tabContentHist">
       <div class="card">
-        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
           <span>ประวัติการลงรายการ</span>
-          <span id="histSummaryBadge" style="font-size: 11px; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 8px; border-radius: 6px;">0 รายการ</span>
+          <span id="histSummaryBadge" style="font-size: 11px; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 3px 8px; border-radius: 6px;">0 รายการ</span>
+        </div>
+
+        <!-- แถบกรองประเภทรายการ (ทั้งหมด / รายรับ / รายจ่าย) -->
+        <div class="filter-bar" style="margin-bottom: 6px;">
+          <div class="time-pills">
+            <button type="button" class="pill-btn active" id="histTypeAll" onclick="setHistTypeFilter('all')">ทั้งหมด (รับ+จ่าย)</button>
+            <button type="button" class="pill-btn" id="histTypeExpense" onclick="setHistTypeFilter('expense')">🔴 รายจ่าย</button>
+            <button type="button" class="pill-btn" id="histTypeIncome" onclick="setHistTypeFilter('income')">🟢 รายรับ</button>
+          </div>
         </div>
         
         <!-- แถบฟิลเตอร์ช่วงเวลาสำหรับประวัติ -->
         <div class="filter-bar" style="margin-bottom: 8px;">
           <div class="time-pills">
-            <button type="button" class="pill-btn active" id="histPAll" onclick="setHistTimeFilter('all')">ทั้งหมด</button>
+            <button type="button" class="pill-btn active" id="histPAll" onclick="setHistTimeFilter('all')">ทุกช่วงเวลา</button>
             <button type="button" class="pill-btn" id="histPMonth" onclick="setHistTimeFilter('this_month')">เดือนนี้</button>
             <button type="button" class="pill-btn" id="histPToday" onclick="setHistTimeFilter('today')">วันนี้</button>
             <button type="button" class="pill-btn" id="histPCustom" onclick="setHistTimeFilter('custom')">📅 เลือกช่วงวัน</button>
@@ -932,9 +1164,10 @@
 
         <!-- แถวค้นหา & กรองสาขา -->
         <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-          <input type="text" id="histSearch" oninput="renderHistoryList()" placeholder="🔍 ค้นหาสาขา, หมายเหตุ, ยอดเงิน..." class="form-input" style="font-size: 12px; padding: 8px 12px;">
-          <select id="histBranchFilter" onchange="renderHistoryList()" class="form-select" style="font-size: 12px; padding: 8px 6px; width: 110px;">
+          <input type="text" id="histSearch" oninput="renderHistoryList()" placeholder="🔍 ค้นหาสาขา, หมวดหมู่, หมายเหตุ, ยอดเงิน..." class="form-input" style="font-size: 12px; padding: 8px 12px;">
+          <select id="histBranchFilter" onchange="renderHistoryList()" class="form-select" style="font-size: 12px; padding: 8px 6px; width: 115px;">
             <option value="ALL">ทุกสาขา</option>
+            <option value="BIZ_ONLY">5 สาขาธุรกิจ</option>
             <option value="สาขาเชียงใหม่">เชียงใหม่</option>
             <option value="สาขาลำพูน">ลำพูน</option>
             <option value="สาขาลำปาง">ลำปาง</option>
@@ -952,18 +1185,29 @@
 
   </main>
 
-  <!-- ================= MODAL: EDIT EXPENSE ================= -->
+  <!-- ================= MODAL: EDIT TRANSACTION ================= -->
   <div class="modal-overlay" id="editModal">
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
-          <span>✏️</span> แก้ไขรายการค่าใช้จ่าย
+          <span>✏️</span> <span id="editModalTitle">แก้ไขรายการค่าใช้จ่าย</span>
         </h3>
         <button type="button" onclick="closeEditModal()" style="border: none; background: none; font-size: 20px; cursor: pointer; color: #64748b;">✕</button>
       </div>
 
       <form id="editExpenseForm" onsubmit="saveEditExpense(event)">
         <input type="hidden" id="editId">
+
+        <!-- 0. ประเภทรายการ -->
+        <div class="type-switcher" style="margin-bottom: 12px;">
+          <button type="button" class="type-btn active-expense" id="btnEditTypeExpense" onclick="selectEditTxType('expense')">
+            <span>🔴</span> รายจ่าย
+          </button>
+          <button type="button" class="type-btn" id="btnEditTypeIncome" onclick="selectEditTxType('income')">
+            <span>🟢</span> รายรับ (รายได้)
+          </button>
+        </div>
+        <input type="hidden" id="editTxType" value="expense">
 
         <!-- 1. สาขา -->
         <div class="form-group">
@@ -978,9 +1222,9 @@
           </select>
         </div>
 
-        <!-- 2. รูปแบบการจ่าย -->
+        <!-- 2. รูปแบบการจ่าย / ช่องทางรับเงิน -->
         <div class="form-group">
-          <label class="form-label">รูปแบบการจ่ายเงิน *</label>
+          <label class="form-label" id="editPaymentLabel">รูปแบบการจ่ายเงิน *</label>
           <div class="payment-grid">
             <button type="button" class="payment-btn" id="btnEditTransfer" onclick="selectEditPaymentMethod('เงินโอน')">
               <span>📱</span> เงินโอน
@@ -1027,7 +1271,7 @@
         <div class="form-group row-2">
           <div>
             <label class="form-label">รายละเอียด / หมายเหตุ</label>
-            <input type="text" id="editNote" placeholder="รายละเอียดค่าใช้จ่าย..." class="form-input">
+            <input type="text" id="editNote" placeholder="รายละเอียด..." class="form-input">
           </div>
           <div>
             <label class="form-label">ผู้ลงรายการ</label>
@@ -1036,7 +1280,7 @@
         </div>
 
         <!-- ปุ่มบันทึก -->
-        <button type="submit" class="btn-submit" style="background: #2563eb;">
+        <button type="submit" class="btn-submit" id="editSubmitBtn" style="background: #2563eb;">
           <span>💾 บันทึกการแก้ไข</span>
         </button>
       </form>
@@ -1048,7 +1292,7 @@
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
-          <span>📊</span> ส่งออกไฟล์สรุปยอด Excel
+          <span>📊</span> ส่งออกไฟล์สรุปรับ-จ่าย Excel
         </h3>
         <button type="button" onclick="closeExportModal()" style="border: none; background: none; font-size: 20px; cursor: pointer; color: #64748b;">✕</button>
       </div>
@@ -1057,7 +1301,8 @@
       <div class="form-group">
         <label class="form-label">เลือกสาขาที่ต้องการส่งออก *</label>
         <select id="exportBranchSelect" onchange="updateExportPreview()" class="form-select" style="font-size: 14px; padding: 10px 12px; font-weight: 700; color: #1e3a8a;">
-          <option value="ALL">📁 ทุกสาขา (รวมทั้งหมด)</option>
+          <option value="ALL">📁 ทุกสาขา (รวมทั้งหมด + ส่วนตัว)</option>
+          <option value="BIZ_ONLY">🏢 เฉพาะ 5 สาขาธุรกิจ (ไม่รวมส่วนตัว)</option>
           <option value="สาขาเชียงใหม่">🏢 สาขาเชียงใหม่</option>
           <option value="สาขาลำพูน">🏭 สาขาลำพูน</option>
           <option value="สาขาลำปาง">⛰️ สาขาลำปาง</option>
@@ -1067,46 +1312,69 @@
         </select>
       </div>
 
-      <!-- 2. เลือกช่วงเวลาที่ต้องการส่งออก -->
-      <div class="form-group">
-        <label class="form-label">เลือกช่วงเวลา</label>
-        <select id="exportTimeSelect" onchange="updateExportPreview()" class="form-select" style="font-size: 13px; padding: 9px 12px;">
-          <option value="all">🗓️ ทั้งหมดทุกช่วงเวลา</option>
-          <option value="this_month" selected>🗓️ เฉพาะเดือนนี้ (รายเดือน)</option>
-          <option value="today">📅 เฉพาะวันนี้ (รายวัน)</option>
-          <option value="this_year">📊 เฉพาะปีนี้ (รายปี)</option>
-          <option value="custom">📅 กำหนดช่วงวันที่เอง</option>
-        </select>
+      <!-- 2. เลือกประเภทรายการ & ช่วงเวลา -->
+      <div class="form-group row-2">
+        <div>
+          <label class="form-label">ประเภทรายการ</label>
+          <select id="exportTypeSelect" onchange="updateExportPreview()" class="form-select" style="font-size: 12.5px; padding: 9px 10px;">
+            <option value="ALL">📊 ทั้งรับและจ่าย</option>
+            <option value="income">🟢 เฉพาะรายรับ</option>
+            <option value="expense">🔴 เฉพาะรายจ่าย</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">ช่วงเวลา</label>
+          <select id="exportTimeSelect" onchange="updateExportPreview()" class="form-select" style="font-size: 12.5px; padding: 9px 10px;">
+            <option value="all">🗓️ ทั้งหมดทุกช่วงเวลา</option>
+            <option value="this_month" selected>🗓️ เฉพาะเดือนนี้</option>
+            <option value="today">📅 เฉพาะวันนี้</option>
+            <option value="this_year">📊 เฉพาะปีนี้</option>
+            <option value="custom">📅 กำหนดช่วงวันที่เอง</option>
+          </select>
+        </div>
+      </div>
 
-        <div id="exportCustomRangeBox" style="display: none; margin-top: 8px; gap: 8px; align-items: center; background: #f8fafc; padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0;">
-          <div style="flex: 1;">
-            <label class="form-label" style="font-size: 10.5px; margin-bottom: 2px;">ตั้งแต่วันที่</label>
-            <input type="date" id="exportStartDate" class="form-input" style="padding: 5px 8px; font-size: 12px; background: #ffffff;" onchange="updateExportPreview()">
-          </div>
-          <div style="flex: 1;">
-            <label class="form-label" style="font-size: 10.5px; margin-bottom: 2px;">ถึงวันที่</label>
-            <input type="date" id="exportEndDate" class="form-input" style="padding: 5px 8px; font-size: 12px; background: #ffffff;" onchange="updateExportPreview()">
-          </div>
+      <div id="exportCustomRangeBox" style="display: none; margin-top: -6px; margin-bottom: 12px; gap: 8px; align-items: center; background: #f8fafc; padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0;">
+        <div style="flex: 1;">
+          <label class="form-label" style="font-size: 10.5px; margin-bottom: 2px;">ตั้งแต่วันที่</label>
+          <input type="date" id="exportStartDate" class="form-input" style="padding: 5px 8px; font-size: 12px; background: #ffffff;" onchange="updateExportPreview()">
+        </div>
+        <div style="flex: 1;">
+          <label class="form-label" style="font-size: 10.5px; margin-bottom: 2px;">ถึงวันที่</label>
+          <input type="date" id="exportEndDate" class="form-input" style="padding: 5px 8px; font-size: 12px; background: #ffffff;" onchange="updateExportPreview()">
         </div>
       </div>
 
       <!-- 3. กล่องพรีวิวสรุปยอดก่อนดาวน์โหลด -->
       <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px; margin-bottom: 16px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
           <span style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">สรุปยอดนำส่งไฟล์:</span>
           <span id="exportPreviewTarget" style="font-size: 11px; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 8px; border-radius: 6px;">ทุกสาขา</span>
         </div>
-        <div style="font-size: 24px; font-weight: 800; color: #0f172a; margin: 4px 0;" id="exportPreviewTotal">฿0.00</div>
-        <div style="font-size: 12px; color: #475569; display: flex; justify-content: space-between;" id="exportPreviewSub">
-          <span>โอน: ฿0</span>
-          <span>สด: ฿0</span>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12.5px; margin-bottom: 6px;">
+          <div style="background: #ecfdf5; padding: 6px 8px; border-radius: 8px;">
+            <div style="font-size: 10px; color: #059669; font-weight: 700;">🟢 รายรับรวม</div>
+            <div style="font-weight: 800; color: #059669;" id="exportPreviewIncome">฿0.00</div>
+          </div>
+          <div style="background: #fef2f2; padding: 6px 8px; border-radius: 8px;">
+            <div style="font-size: 10px; color: #dc2626; font-weight: 700;">🔴 รายจ่ายรวม</div>
+            <div style="font-weight: 800; color: #dc2626;" id="exportPreviewExpense">฿0.00</div>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 6px; border-top: 1px dashed #cbd5e1;">
+          <span style="font-size: 12px; font-weight: 700; color: #334155;">💰 คงเหลือสุทธิ:</span>
+          <span style="font-size: 20px; font-weight: 800; color: #0f172a;" id="exportPreviewTotal">฿0.00</span>
+        </div>
+        <div style="font-size: 11px; color: #64748b; margin-top: 4px; display: flex; justify-content: space-between;" id="exportPreviewSub">
+          <span>โอนสุทธิ: ฿0</span>
+          <span>สดสุทธิ: ฿0</span>
         </div>
         <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;" id="exportPreviewCount">จำนวน 0 รายการ</div>
       </div>
 
       <!-- 4. ปุ่มกดยืนยันดาวน์โหลด -->
       <button type="button" class="btn-submit" onclick="executeExcelExport()" style="background: #059669; box-shadow: 0 4px 12px rgba(5,150,105,0.25);">
-        <span>📥 ดาวน์โหลดไฟล์ Excel เฉพาะสาขานี้</span>
+        <span>📥 ดาวน์โหลดไฟล์ Excel</span>
       </button>
     </div>
   </div>
@@ -1165,6 +1433,73 @@
       { id: 'สาขาระยอง', name: 'ระยอง', icon: '🌊' },
       { id: 'ส่วนตัว', name: 'ส่วนตัว', icon: '👤' },
     ];
+
+    const EXPENSE_CATEGORIES = [
+      { value: 'ค่าน้ำมันเชื้อเพลิง', label: '⛽ ค่าน้ำมัน' },
+      { value: 'ค่างวด', label: '🚘 ค่างวด' },
+      { value: 'ขนส่ง/พรบ/ประกัน', label: '📄 ขนส่ง/พรบ/ประกัน' },
+      { value: 'ค่าซ่อมบำรุง / อะไหล่', label: '🔧 ค่าซ่อม/อะไหล่' },
+      { value: 'ค่าแรง / เบี้ยเลี้ยง', label: '👥 ค่าแรง/เบี้ยเลี้ยง' },
+      { value: 'เงินเดือน/เงินสัปดาห์', label: '💼 เงินเดือน/เงินสัปดาห์' },
+      { value: 'ค่าทางด่วน / จอดรถ', label: '🛣️ ทางด่วน/จอดรถ' },
+      { value: 'ค่าใช้จ่ายทั่วไป', label: '📦 ค่าใช้จ่ายทั่วไป' },
+      { value: 'ค่าใช้จ่ายส่วนตัว', label: '👤 ส่วนตัว' }
+    ];
+
+    const INCOME_CATEGORIES = [
+      { value: 'ค่ารับ-ส่งพนักงาน/รถประจำสัญญา', label: '🚌 ค่ารับ-ส่งพนักงาน/รถประจำสัญญา' },
+      { value: 'ค่ารถเหมา/ท่องเที่ยว', label: '🚐 ค่ารถเหมา/ท่องเที่ยว' },
+      { value: 'รายได้อื่น ๆ (เช่น คู่เทียบ)', label: '💼 รายได้อื่น ๆ (เช่น คู่เทียบ)' }
+    ];
+
+    // Backward-compatible helper: old records without `type` are treated as 'expense'
+    function getTxType(t) {
+      return (t && t.type === 'income') ? 'income' : 'expense';
+    }
+
+    function matchBranchFilter(branch, filterVal) {
+      if (!filterVal || filterVal === 'ALL') return true;
+      if (filterVal === 'BIZ_ONLY') return branch !== 'ส่วนตัว';
+      return branch === filterVal;
+    }
+
+    function formatBaht(n) {
+      const val = Number(n) || 0;
+      return '฿' + val.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatBahtCompact(n) {
+      const val = Number(n) || 0;
+      const hasDecimals = Math.abs(val % 1) > 0.001;
+      return '฿' + val.toLocaleString('th-TH', {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatSignedBaht(n, compact = false) {
+      const val = Number(n) || 0;
+      const absFmt = compact ? formatBahtCompact(Math.abs(val)) : formatBaht(Math.abs(val));
+      if (val > 0.001) return '+' + absFmt;
+      if (val < -0.001) return '-' + absFmt;
+      return absFmt;
+    }
+
+    function populateCategorySelect(selectId, type, selectedVal = '') {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      let html = list.map(c => `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`).join('');
+      if (selectedVal && !list.some(c => c.value === selectedVal)) {
+        html += `<option value="${escapeHtml(selectedVal)}">${escapeHtml(selectedVal)}</option>`;
+      }
+      el.innerHTML = html;
+      if (selectedVal) {
+        el.value = selectedVal;
+      } else if (list.length > 0) {
+        el.value = list[0].value;
+      }
+    }
 
     // ================= SUPABASE CLOUD CONFIG =================
     const SUPABASE_URL = 'https://tanpwlbhnveccjcivgli.supabase.co';
@@ -1390,6 +1725,9 @@
       const dateEl = document.getElementById('inputDate');
       if (dateEl) dateEl.value = dateStr;
 
+      // Default entry type: expense (ค่าใช้จ่ายขึ้นก่อน)
+      selectTxType('expense');
+
       // Remember last recorder name
       try {
         const savedRecorder = localStorage.getItem('last_cashflow_recorder');
@@ -1428,14 +1766,65 @@
       });
     }
 
+    function selectTxType(type) {
+      const txType = type === 'income' ? 'income' : 'expense';
+      const hiddenEl = document.getElementById('selectedTxType');
+      if (hiddenEl) hiddenEl.value = txType;
+
+      const btnExp = document.getElementById('btnTypeExpense');
+      const btnInc = document.getElementById('btnTypeIncome');
+      if (btnExp) btnExp.className = txType === 'expense' ? 'type-btn active-expense' : 'type-btn';
+      if (btnInc) btnInc.className = txType === 'income' ? 'type-btn active-income' : 'type-btn';
+
+      const titleEl = document.getElementById('entryCardTitle');
+      const payLabel = document.getElementById('paymentMethodLabel');
+      const catLabel = document.getElementById('categoryLabel');
+      const noteEl = document.getElementById('inputNote');
+      const subBtn = document.getElementById('entrySubmitBtn');
+      const subText = document.getElementById('entrySubmitText');
+
+      if (txType === 'income') {
+        if (titleEl) titleEl.innerText = 'ลงรายได้ให้แต่ละสาขา';
+        if (payLabel) payLabel.innerText = 'ช่องทางการรับเงิน *';
+        if (catLabel) catLabel.innerText = 'หมวดหมู่รายได้';
+        if (noteEl) noteEl.placeholder = 'เช่น ค่ารถรับ-ส่งพนักงาน งวด..., ค่ารถเหมา...';
+        if (subBtn) subBtn.className = 'btn-submit income-mode';
+        if (subText) subText.innerText = '💰 บันทึกรายได้';
+      } else {
+        if (titleEl) titleEl.innerText = 'ลงค่าใช้จ่ายให้แต่ละสาขา';
+        if (payLabel) payLabel.innerText = 'รูปแบบการจ่ายเงิน *';
+        if (catLabel) catLabel.innerText = 'หมวดหมู่ค่าใช้จ่าย';
+        if (noteEl) noteEl.placeholder = 'เช่น โอนค่าน้ำมันรถบัส 12...';
+        if (subBtn) subBtn.className = 'btn-submit';
+        if (subText) subText.innerText = '💾 บันทึกค่าใช้จ่าย';
+      }
+
+      // Sync selected branch button accent color
+      const btns = document.querySelectorAll('.branch-btn');
+      btns.forEach(btn => {
+        if (btn.classList.contains('selected')) {
+          if (txType === 'income') btn.classList.add('income-mode');
+          else btn.classList.remove('income-mode');
+        } else {
+          btn.classList.remove('income-mode');
+        }
+      });
+
+      populateCategorySelect('selectCategory', txType);
+    }
+
     function selectBranch(branchId) {
       document.getElementById('selectedBranch').value = branchId;
+      const isIncome = (document.getElementById('selectedTxType')?.value === 'income');
       const btns = document.querySelectorAll('.branch-btn');
       btns.forEach(btn => {
         if (btn.getAttribute('data-branch') === branchId) {
           btn.classList.add('selected');
+          if (isIncome) btn.classList.add('income-mode');
+          else btn.classList.remove('income-mode');
         } else {
           btn.classList.remove('selected');
+          btn.classList.remove('income-mode');
         }
       });
     }
@@ -1471,6 +1860,7 @@
 
     async function saveExpense(e) {
       e.preventDefault();
+      const txType = document.getElementById('selectedTxType').value === 'income' ? 'income' : 'expense';
       const branch = document.getElementById('selectedBranch').value;
       const method = document.getElementById('selectedPaymentMethod').value;
       const amtEl = document.getElementById('inputAmount');
@@ -1492,6 +1882,7 @@
 
       const item = {
         id: 't_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        type: txType,
         date: date,
         branch: branch,
         method: method,
@@ -1516,7 +1907,8 @@
       } catch(e) {
         console.warn('Render error after save:', e);
       }
-      showToast(`⏳ กำลังบันทึก ${branch} ฿${amount.toLocaleString()} ขึ้นคลาวด์...`);
+      const typeWord = txType === 'income' ? 'รายรับ' : 'รายจ่าย';
+      showToast(`⏳ กำลังบันทึก${typeWord} ${branch} ฿${amount.toLocaleString()} ขึ้นคลาวด์...`);
 
       // 2. Upload to Supabase Cloud
       try {
@@ -1536,7 +1928,7 @@
         if (res.ok) {
           item.synced = true;
           safeSetStorage(transactions);
-          showToast(`✅ บันทึกขึ้นคลาวด์แล้ว (อีกคนเห็นทันที)`);
+          showToast(`✅ บันทึก${typeWord}ขึ้นคลาวด์แล้ว (อีกคนเห็นทันที)`);
         } else {
           throw new Error('HTTP ' + res.status);
         }
@@ -1654,62 +2046,109 @@
           else if (end) timeMatch = t.date <= end;
         }
 
-        let branchMatch = branchFilter === 'ALL' || t.branch === branchFilter;
+        const branchMatch = matchBranchFilter(t.branch, branchFilter);
         return timeMatch && branchMatch;
       });
 
-      let total = 0, transfer = 0, cash = 0;
+      let incTotal = 0, incTransfer = 0, incCash = 0, incCount = 0;
+      let expTotal = 0, expTransfer = 0, expCash = 0, expCount = 0;
+
       const branchMap = {};
-      BRANCHES.forEach(b => branchMap[b.id] = { total: 0, transfer: 0, cash: 0 });
+      BRANCHES.forEach(b => {
+        branchMap[b.id] = {
+          incTotal: 0, incTransfer: 0, incCash: 0,
+          expTotal: 0, expTransfer: 0, expCash: 0
+        };
+      });
 
       filtered.forEach(t => {
-        total += t.amount;
-        if (t.method === 'เงินสด') cash += t.amount;
-        else transfer += t.amount;
+        const amt = Number(t.amount) || 0;
+        const type = getTxType(t);
+        const isCash = t.method === 'เงินสด';
 
-        if (branchMap[t.branch]) {
-          branchMap[t.branch].total += t.amount;
-          if (t.method === 'เงินสด') branchMap[t.branch].cash += t.amount;
-          else branchMap[t.branch].transfer += t.amount;
+        if (type === 'income') {
+          incTotal += amt;
+          incCount++;
+          if (isCash) incCash += amt;
+          else incTransfer += amt;
+
+          if (branchMap[t.branch]) {
+            branchMap[t.branch].incTotal += amt;
+            if (isCash) branchMap[t.branch].incCash += amt;
+            else branchMap[t.branch].incTransfer += amt;
+          }
+        } else {
+          expTotal += amt;
+          expCount++;
+          if (isCash) expCash += amt;
+          else expTransfer += amt;
+
+          if (branchMap[t.branch]) {
+            branchMap[t.branch].expTotal += amt;
+            if (isCash) branchMap[t.branch].expCash += amt;
+            else branchMap[t.branch].expTransfer += amt;
+          }
         }
       });
 
-      const transferPct = total > 0 ? Math.round((transfer / total) * 100) : 0;
-      const cashPct = total > 0 ? Math.round((cash / total) * 100) : 0;
+      const netTotal = incTotal - expTotal;
+      const netTransfer = incTransfer - expTransfer;
+      const netCash = incCash - expCash;
 
-      const elTotal = document.getElementById('dashTotal');
-      const elCount = document.getElementById('dashCount');
-      const elTransfer = document.getElementById('dashTransfer');
-      const elTransferRatio = document.getElementById('dashTransferRatio');
-      const elCash = document.getElementById('dashCash');
-      const elCashRatio = document.getElementById('dashCashRatio');
-
-      if (elTotal) elTotal.innerText = '฿' + total.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-      
       let periodLabel = '';
-      if (currentTimeFilter === 'today') periodLabel = ' (วันนี้)';
-      else if (currentTimeFilter === 'this_month') periodLabel = ' (เดือนนี้)';
-      else if (currentTimeFilter === 'this_year') periodLabel = ' (ปีนี้)';
+      let periodShort = 'ทั้งหมด';
+      if (currentTimeFilter === 'today') { periodLabel = ' (วันนี้)'; periodShort = 'วันนี้'; }
+      else if (currentTimeFilter === 'this_month') { periodLabel = ' (เดือนนี้)'; periodShort = 'เดือนนี้'; }
+      else if (currentTimeFilter === 'this_year') { periodLabel = ' (ปีนี้)'; periodShort = 'ปีนี้'; }
       else if (currentTimeFilter === 'custom') {
         const sEl = document.getElementById('dashStartDate');
         const eEl = document.getElementById('dashEndDate');
         const start = sEl ? sEl.value : '';
         const end = eEl ? eEl.value : '';
-        if (start && end) periodLabel = ` (${formatThaiShortDate(start)} - ${formatThaiShortDate(end)})`;
+        if (start && end) {
+          periodLabel = ` (${formatThaiShortDate(start)} - ${formatThaiShortDate(end)})`;
+          periodShort = `${formatThaiShortDate(start)} - ${formatThaiShortDate(end)}`;
+        } else {
+          periodShort = 'เลือกช่วงวัน';
+        }
       }
+
+      // 1. Update KPI Cards
+      const elIncome = document.getElementById('dashIncome');
+      const elIncomeSplit = document.getElementById('dashIncomeSplit');
+      const elIncomeCount = document.getElementById('dashIncomeCount');
+      const elExpense = document.getElementById('dashExpense');
+      const elExpenseSplit = document.getElementById('dashExpenseSplit');
+      const elExpenseCount = document.getElementById('dashExpenseCount');
+      const elNet = document.getElementById('dashNet');
+      const elNetSplit = document.getElementById('dashNetSplit');
+      const elCount = document.getElementById('dashCount');
+      const elPeriodBadge = document.getElementById('dashTablePeriodBadge');
+
+      if (elIncome) elIncome.innerText = formatBaht(incTotal);
+      if (elIncomeSplit) elIncomeSplit.innerText = `โอน: ${formatBahtCompact(incTransfer)} | สด: ${formatBahtCompact(incCash)}`;
+      if (elIncomeCount) elIncomeCount.innerText = `${incCount} รายการ${periodLabel}`;
+
+      if (elExpense) elExpense.innerText = formatBaht(expTotal);
+      if (elExpenseSplit) elExpenseSplit.innerText = `โอน: ${formatBahtCompact(expTransfer)} | สด: ${formatBahtCompact(expCash)}`;
+      if (elExpenseCount) elExpenseCount.innerText = `${expCount} รายการ${periodLabel}`;
+
+      if (elNet) {
+        elNet.innerText = formatSignedBaht(netTotal, false);
+        elNet.style.color = netTotal > 0.001 ? '#059669' : (netTotal < -0.001 ? '#dc2626' : '#0f172a');
+      }
+      if (elNetSplit) {
+        elNetSplit.innerText = `สุทธิโอน: ${formatSignedBaht(netTransfer, true)} | สด: ${formatSignedBaht(netCash, true)}`;
+      }
+      if (elPeriodBadge) elPeriodBadge.innerText = periodShort;
 
       if (elCount) {
         if (filtered.length === 0 && transactions.length > 0 && currentTimeFilter === 'today') {
           elCount.innerHTML = `0 รายการ (วันนี้) • <a href="javascript:void(0)" onclick="setTimeFilter('this_month')" style="color: #2563eb; text-decoration: underline; font-weight: 700; cursor: pointer;">แตะดูยอดเดือนนี้ (${transactions.length} รายการ)</a>`;
         } else {
-          elCount.innerText = `${filtered.length} รายการ${periodLabel}`;
+          elCount.innerText = `รวม ${filtered.length} รายการ${periodLabel}`;
         }
       }
-
-      if (elTransfer) elTransfer.innerText = '฿' + transfer.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-      if (elTransferRatio) elTransferRatio.innerText = `${transferPct}% ของยอดรวม`;
-      if (elCash) elCash.innerText = '฿' + cash.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-      if (elCashRatio) elCashRatio.innerText = `${cashPct}% ของยอดรวม`;
 
       const customBadge = document.getElementById('dashCustomSummaryBadge');
       if (customBadge && currentTimeFilter === 'custom') {
@@ -1728,27 +2167,95 @@
         }
       }
 
+      // 2. Render Summary Comparison Table (Per Branch + Biz Subtotal + Grand Total)
+      const visibleBranches = BRANCHES.filter(b => matchBranchFilter(b.id, branchFilter));
+      const tableBody = document.getElementById('branchSummaryTableBody');
+      if (tableBody) {
+        let rowsHtml = visibleBranches.map(b => {
+          const st = branchMap[b.id];
+          const net = st.incTotal - st.expTotal;
+          const incCls = st.incTotal > 0 ? 'text-income' : 'text-zero';
+          const expCls = st.expTotal > 0 ? 'text-expense' : 'text-zero';
+          const netCls = net > 0.001 ? 'text-income' : (net < -0.001 ? 'text-expense' : 'text-zero');
+          return `
+            <tr class="branch-row" onclick="openExportModalWithBranch('${b.id}')" title="คลิกเพื่อส่งออก Excel เฉพาะ ${b.name}">
+              <td style="font-weight: 700; color: #1e293b;">${b.icon} ${b.name}</td>
+              <td class="${incCls}">${formatBahtCompact(st.incTotal)}</td>
+              <td class="${expCls}">${formatBahtCompact(st.expTotal)}</td>
+              <td class="${netCls}">${formatSignedBaht(net, true)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Add subtotal for 5 business branches when viewing ALL
+        if (branchFilter === 'ALL') {
+          let bizInc = 0, bizExp = 0;
+          BRANCHES.forEach(b => {
+            if (b.id !== 'ส่วนตัว') {
+              bizInc += branchMap[b.id].incTotal;
+              bizExp += branchMap[b.id].expTotal;
+            }
+          });
+          const bizNet = bizInc - bizExp;
+          const bizNetCls = bizNet > 0.001 ? 'text-income' : (bizNet < -0.001 ? 'text-expense' : 'text-zero');
+          rowsHtml += `
+            <tr class="row-subtotal">
+              <td>🏢 รวม 5 สาขาธุรกิจ</td>
+              <td class="text-income">${formatBahtCompact(bizInc)}</td>
+              <td class="text-expense">${formatBahtCompact(bizExp)}</td>
+              <td class="${bizNetCls}">${formatSignedBaht(bizNet, true)}</td>
+            </tr>
+          `;
+        }
+
+        // Grand Total Row
+        const totalLabel = branchFilter === 'ALL'
+          ? '📊 รวมทุกสาขา (+ส่วนตัว)'
+          : (branchFilter === 'BIZ_ONLY' ? '📊 รวม 5 สาขาธุรกิจ' : `📊 รวม (${branchFilter.replace('สาขา', '')})`);
+        const grandNetCls = netTotal > 0.001 ? 'text-income' : (netTotal < -0.001 ? 'text-expense' : '');
+        rowsHtml += `
+          <tr class="row-total">
+            <td>${totalLabel}</td>
+            <td class="text-income">${formatBahtCompact(incTotal)}</td>
+            <td class="text-expense">${formatBahtCompact(expTotal)}</td>
+            <td class="${grandNetCls}">${formatSignedBaht(netTotal, true)}</td>
+          </tr>
+        `;
+        tableBody.innerHTML = rowsHtml;
+      }
+
+      // 3. Render Branch Detail Cards (Income / Expense Transfer & Cash + Net)
       const container = document.getElementById('branchStatGrid');
       if (container) {
-        container.innerHTML = BRANCHES.map(b => {
+        container.innerHTML = visibleBranches.map(b => {
           const stat = branchMap[b.id];
+          const net = stat.incTotal - stat.expTotal;
+          const netColor = net > 0.001 ? '#059669' : (net < -0.001 ? '#dc2626' : '#0f172a');
           return `
             <div class="branch-stat-card" onclick="openExportModalWithBranch('${b.id}')" title="คลิกเพื่อส่งออกเฉพาะ ${b.name}">
               <div class="branch-stat-name">
                 <span>${b.icon} ${b.name}</span>
-                <span style="font-size: 10px; color: #2563eb; font-weight: normal;">📥 ส่งออก</span>
+                <span style="font-size: 10px; color: #2563eb; font-weight: 600;">📥 ส่งออก</span>
               </div>
               <div class="branch-stat-row">
-                <span style="color: #64748b;">โอน:</span>
-                <span style="color: #2563eb; font-weight: 600;">฿${stat.transfer.toLocaleString()}</span>
+                <span style="color: #059669; font-weight: 700;">🟢 รายรับ:</span>
+                <span style="color: #059669; font-weight: 700;">${formatBahtCompact(stat.incTotal)}</span>
+              </div>
+              <div class="branch-stat-sub">
+                <span>โอน: ${formatBahtCompact(stat.incTransfer)}</span>
+                <span>สด: ${formatBahtCompact(stat.incCash)}</span>
               </div>
               <div class="branch-stat-row">
-                <span style="color: #64748b;">สด:</span>
-                <span style="color: #d97706; font-weight: 600;">฿${stat.cash.toLocaleString()}</span>
+                <span style="color: #dc2626; font-weight: 700;">🔴 รายจ่าย:</span>
+                <span style="color: #dc2626; font-weight: 700;">${formatBahtCompact(stat.expTotal)}</span>
+              </div>
+              <div class="branch-stat-sub">
+                <span>โอน: ${formatBahtCompact(stat.expTransfer)}</span>
+                <span>สด: ${formatBahtCompact(stat.expCash)}</span>
               </div>
               <div class="branch-stat-row branch-stat-total">
-                <span>รวม:</span>
-                <span>฿${stat.total.toLocaleString()}</span>
+                <span>คงเหลือสุทธิ:</span>
+                <span style="color: ${netColor};">${formatSignedBaht(net, true)}</span>
               </div>
             </div>
           `;
@@ -1757,6 +2264,19 @@
     }
 
     let currentHistTimeFilter = 'all';
+    let currentHistTypeFilter = 'all';
+
+    function setHistTypeFilter(type) {
+      currentHistTypeFilter = type;
+      const bAll = document.getElementById('histTypeAll');
+      const bExp = document.getElementById('histTypeExpense');
+      const bInc = document.getElementById('histTypeIncome');
+
+      if (bAll) bAll.className = type === 'all' ? 'pill-btn active' : 'pill-btn';
+      if (bExp) bExp.className = type === 'expense' ? 'pill-btn active-expense' : 'pill-btn';
+      if (bInc) bInc.className = type === 'income' ? 'pill-btn active-income' : 'pill-btn';
+      renderHistoryList();
+    }
 
     function setHistTimeFilter(filter) {
       currentHistTimeFilter = filter;
@@ -1805,15 +2325,22 @@
       const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 
       const filtered = transactions.filter(t => {
+        const txType = getTxType(t);
+        const typeLabelText = txType === 'income' ? 'รายรับ รายได้' : 'รายจ่าย ค่าใช้จ่าย';
+
+        // 0. Type filter match
+        const typeMatch = currentHistTypeFilter === 'all' || txType === currentHistTypeFilter;
+
         // 1. Text Search match
         const textMatch = (t.branch || '').toLowerCase().includes(search) ||
                           (t.note || '').toLowerCase().includes(search) ||
                           (t.category || '').toLowerCase().includes(search) ||
                           (t.recorder || '').toLowerCase().includes(search) ||
+                          typeLabelText.includes(search) ||
                           (t.amount || '').toString().includes(search);
 
         // 2. Branch match
-        const branchMatch = branchFilter === 'ALL' || t.branch === branchFilter;
+        const branchMatch = matchBranchFilter(t.branch, branchFilter);
 
         // 3. Time Filter match
         const parts = (t.date || '').split('-');
@@ -1837,15 +2364,32 @@
           else if (end) timeMatch = t.date <= end;
         }
 
-        return textMatch && branchMatch && timeMatch;
+        return typeMatch && textMatch && branchMatch && timeMatch;
       });
 
       // Update badge in history title
       const summaryBadge = document.getElementById('histSummaryBadge');
       if (summaryBadge) {
-        let totalSum = 0;
-        filtered.forEach(t => totalSum += (Number(t.amount) || 0));
-        summaryBadge.innerText = `${filtered.length} รายการ (฿${totalSum.toLocaleString('th-TH', { minimumFractionDigits: 2 })})`;
+        let sumInc = 0, sumExp = 0;
+        filtered.forEach(t => {
+          const amt = Number(t.amount) || 0;
+          if (getTxType(t) === 'income') sumInc += amt;
+          else sumExp += amt;
+        });
+        if (currentHistTypeFilter === 'income') {
+          summaryBadge.innerText = `${filtered.length} รายการ (รับ +${formatBahtCompact(sumInc)})`;
+          summaryBadge.style.color = '#059669';
+          summaryBadge.style.background = '#ecfdf5';
+        } else if (currentHistTypeFilter === 'expense') {
+          summaryBadge.innerText = `${filtered.length} รายการ (จ่าย -${formatBahtCompact(sumExp)})`;
+          summaryBadge.style.color = '#dc2626';
+          summaryBadge.style.background = '#fef2f2';
+        } else {
+          const net = sumInc - sumExp;
+          summaryBadge.innerText = `${filtered.length} รายการ | รับ ${formatBahtCompact(sumInc)} • จ่าย ${formatBahtCompact(sumExp)} • สุทธิ ${formatSignedBaht(net, true)}`;
+          summaryBadge.style.color = '#1d4ed8';
+          summaryBadge.style.background = '#eff6ff';
+        }
       }
 
       // Update custom date badge
@@ -1872,24 +2416,30 @@
       }
 
       container.innerHTML = filtered.map(t => {
+        const isIncome = getTxType(t) === 'income';
         const isTransfer = t.method === 'เงินโอน';
         const recorderBadge = t.recorder && t.recorder !== 'ไม่ระบุ' ? `<span class="h-tag" style="background: #f1f5f9; color: #475569;">👤 ${escapeHtml(t.recorder)}</span>` : '';
+        const typeBadge = isIncome
+          ? `<span class="h-tag tag-income">🟢 รายรับ</span>`
+          : `<span class="h-tag tag-expense">🔴 รายจ่าย</span>`;
+        const amtText = isIncome ? `+${formatBahtCompact(t.amount)}` : `-${formatBahtCompact(t.amount)}`;
         return `
           <div class="history-item">
             <div class="h-left">
               <div class="h-branch">
-                <span>${t.branch}</span>
+                <span>${escapeHtml(t.branch)}</span>
+                ${typeBadge}
                 <span class="h-tag ${isTransfer ? 'tag-transfer' : 'tag-cash'}">
                   ${isTransfer ? '📱 เงินโอน' : '💵 เงินสด'}
                 </span>
                 ${recorderBadge}
               </div>
-              <div class="h-desc">${t.category} • ${t.note}</div>
-              <div class="h-date">${t.date}</div>
+              <div class="h-desc">${escapeHtml(t.category)} • ${escapeHtml(t.note)}</div>
+              <div class="h-date">${escapeHtml(t.date)}</div>
             </div>
             <div class="h-right">
-              <div class="h-amount">฿${t.amount.toLocaleString()}</div>
-              <button type="button" class="btn-del" onclick="openEditModal('${t.id}')" title="แก้ไข" style="color: #2563eb; font-size: 16px; margin-right: 4px; cursor: pointer;">✏️</button>
+              <div class="h-amount ${isIncome ? 'amt-income' : 'amt-expense'}">${amtText}</div>
+              <button type="button" class="btn-del" onclick="openEditModal('${t.id}')" title="แก้ไข" style="color: #2563eb; font-size: 16px; cursor: pointer;">✏️</button>
               <button type="button" class="btn-del" onclick="deleteItem('${t.id}')" title="ลบ" style="color: #ef4444; font-size: 16px; cursor: pointer;">🗑️</button>
             </div>
           </div>
@@ -1902,7 +2452,34 @@
       return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // ================= EDIT EXPENSE LOGIC =================
+    // ================= EDIT TRANSACTION LOGIC =================
+    function selectEditTxType(type, preserveCategory = '') {
+      const txType = type === 'income' ? 'income' : 'expense';
+      const hiddenEl = document.getElementById('editTxType');
+      if (hiddenEl) hiddenEl.value = txType;
+
+      const bExp = document.getElementById('btnEditTypeExpense');
+      const bInc = document.getElementById('btnEditTypeIncome');
+      if (bExp) bExp.className = txType === 'expense' ? 'type-btn active-expense' : 'type-btn';
+      if (bInc) bInc.className = txType === 'income' ? 'type-btn active-income' : 'type-btn';
+
+      const titleEl = document.getElementById('editModalTitle');
+      const payLabel = document.getElementById('editPaymentLabel');
+      const subBtn = document.getElementById('editSubmitBtn');
+
+      if (txType === 'income') {
+        if (titleEl) titleEl.innerText = 'แก้ไขรายการรายได้';
+        if (payLabel) payLabel.innerText = 'ช่องทางการรับเงิน *';
+        if (subBtn) subBtn.style.background = '#059669';
+      } else {
+        if (titleEl) titleEl.innerText = 'แก้ไขรายการค่าใช้จ่าย';
+        if (payLabel) payLabel.innerText = 'รูปแบบการจ่ายเงิน *';
+        if (subBtn) subBtn.style.background = '#2563eb';
+      }
+
+      populateCategorySelect('editCategory', txType, preserveCategory);
+    }
+
     function openEditModal(id) {
       const item = transactions.find(t => t.id === id);
       if (!item) return;
@@ -1911,10 +2488,10 @@
       document.getElementById('editDate').value = item.date;
       document.getElementById('editBranch').value = item.branch;
       document.getElementById('editAmount').value = item.amount;
-      document.getElementById('editCategory').value = item.category;
       document.getElementById('editNote').value = item.note && item.note !== '-' ? item.note : '';
       document.getElementById('editRecorder').value = item.recorder && item.recorder !== 'ไม่ระบุ' ? item.recorder : '';
 
+      selectEditTxType(getTxType(item), item.category || '');
       selectEditPaymentMethod(item.method || 'เงินโอน');
       document.getElementById('editModal').classList.add('active');
     }
@@ -1939,6 +2516,7 @@
     async function saveEditExpense(e) {
       e.preventDefault();
       const id = document.getElementById('editId').value;
+      const txType = document.getElementById('editTxType').value === 'income' ? 'income' : 'expense';
       const branch = document.getElementById('editBranch').value;
       const method = document.getElementById('editPaymentMethod').value;
       const amount = parseFloat(document.getElementById('editAmount').value);
@@ -1956,6 +2534,7 @@
       if (index !== -1) {
         const updatedItem = {
           ...transactions[index],
+          type: txType,
           branch: branch,
           method: method,
           amount: amount,
@@ -2027,6 +2606,8 @@
 
     function getExportFilteredData() {
       const selectedBranch = document.getElementById('exportBranchSelect').value;
+      const selectedTypeEl = document.getElementById('exportTypeSelect');
+      const selectedType = selectedTypeEl ? selectedTypeEl.value : 'ALL';
       const selectedTime = document.getElementById('exportTimeSelect').value;
 
       const now = new Date();
@@ -2035,11 +2616,13 @@
       const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 
       return transactions.filter(t => {
-        const tDate = new Date(t.date);
+        const parts = (t.date || '').split('-');
+        const tYear = parseInt(parts[0], 10);
+        const tMonth = parseInt(parts[1], 10) - 1;
         let timeMatch = true;
         if (selectedTime === 'today') timeMatch = t.date === todayStr;
-        else if (selectedTime === 'this_month') timeMatch = (tDate.getFullYear() === currentYear && tDate.getMonth() === currentMonth);
-        else if (selectedTime === 'this_year') timeMatch = tDate.getFullYear() === currentYear;
+        else if (selectedTime === 'this_month') timeMatch = (tYear === currentYear && tMonth === currentMonth);
+        else if (selectedTime === 'this_year') timeMatch = tYear === currentYear;
         else if (selectedTime === 'custom') {
           const sEl = document.getElementById('exportStartDate');
           const eEl = document.getElementById('exportEndDate');
@@ -2050,8 +2633,9 @@
           else if (end) timeMatch = t.date <= end;
         }
 
-        let branchMatch = selectedBranch === 'ALL' || t.branch === selectedBranch;
-        return timeMatch && branchMatch;
+        const branchMatch = matchBranchFilter(t.branch, selectedBranch);
+        const typeMatch = selectedType === 'ALL' || getTxType(t) === selectedType;
+        return timeMatch && branchMatch && typeMatch;
       });
     }
 
@@ -2059,7 +2643,9 @@
       const branch = document.getElementById('exportBranchSelect').value;
       const selectedTime = document.getElementById('exportTimeSelect').value;
       const targetLabel = document.getElementById('exportPreviewTarget');
-      targetLabel.innerText = branch === 'ALL' ? 'ทุกสาขา' : branch;
+      if (targetLabel) {
+        targetLabel.innerText = branch === 'ALL' ? 'ทุกสาขา (+ส่วนตัว)' : (branch === 'BIZ_ONLY' ? '5 สาขาธุรกิจ' : branch);
+      }
 
       const customBox = document.getElementById('exportCustomRangeBox');
       if (customBox) {
@@ -2075,23 +2661,52 @@
       }
 
       const filtered = getExportFilteredData();
-      let total = 0, transfer = 0, cash = 0;
+      let incTotal = 0, incTransfer = 0, incCash = 0;
+      let expTotal = 0, expTransfer = 0, expCash = 0;
+
       filtered.forEach(t => {
-        total += t.amount;
-        if (t.method === 'เงินสด') cash += t.amount;
-        else transfer += t.amount;
+        const amt = Number(t.amount) || 0;
+        const isCash = t.method === 'เงินสด';
+        if (getTxType(t) === 'income') {
+          incTotal += amt;
+          if (isCash) incCash += amt;
+          else incTransfer += amt;
+        } else {
+          expTotal += amt;
+          if (isCash) expCash += amt;
+          else expTransfer += amt;
+        }
       });
 
-      document.getElementById('exportPreviewTotal').innerText = '฿' + total.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-      document.getElementById('exportPreviewSub').innerHTML = `
-        <span style="color: #2563eb;">โอน: ฿${transfer.toLocaleString()}</span>
-        <span style="color: #059669;">สด: ฿${cash.toLocaleString()}</span>
-      `;
-      document.getElementById('exportPreviewCount').innerText = `จำนวน ${filtered.length} รายการ`;
+      const netTotal = incTotal - expTotal;
+      const netTransfer = incTransfer - expTransfer;
+      const netCash = incCash - expCash;
+
+      const elInc = document.getElementById('exportPreviewIncome');
+      const elExp = document.getElementById('exportPreviewExpense');
+      const elTot = document.getElementById('exportPreviewTotal');
+      const elSub = document.getElementById('exportPreviewSub');
+      const elCnt = document.getElementById('exportPreviewCount');
+
+      if (elInc) elInc.innerText = formatBaht(incTotal);
+      if (elExp) elExp.innerText = formatBaht(expTotal);
+      if (elTot) {
+        elTot.innerText = formatSignedBaht(netTotal, false);
+        elTot.style.color = netTotal > 0.001 ? '#059669' : (netTotal < -0.001 ? '#dc2626' : '#0f172a');
+      }
+      if (elSub) {
+        elSub.innerHTML = `
+          <span style="color: #2563eb;">สุทธิโอน: ${formatSignedBaht(netTransfer, true)}</span>
+          <span style="color: #b45309;">สุทธิสด: ${formatSignedBaht(netCash, true)}</span>
+        `;
+      }
+      if (elCnt) elCnt.innerText = `จำนวน ${filtered.length} รายการ`;
     }
 
     function executeExcelExport() {
       const selectedBranch = document.getElementById('exportBranchSelect').value;
+      const selectedTypeEl = document.getElementById('exportTypeSelect');
+      const selectedType = selectedTypeEl ? selectedTypeEl.value : 'ALL';
       const selectedTime = document.getElementById('exportTimeSelect').value;
       const filtered = getExportFilteredData();
 
@@ -2100,12 +2715,28 @@
         return;
       }
 
-      let total = 0, transfer = 0, cash = 0;
+      let incTotal = 0, incTransfer = 0, incCash = 0;
+      let expTotal = 0, expTransfer = 0, expCash = 0;
+      const branchSummary = {};
+      BRANCHES.forEach(b => branchSummary[b.id] = { inc: 0, exp: 0 });
+
       filtered.forEach(t => {
-        total += t.amount;
-        if (t.method === 'เงินสด') cash += t.amount;
-        else transfer += t.amount;
+        const amt = Number(t.amount) || 0;
+        const isCash = t.method === 'เงินสด';
+        if (getTxType(t) === 'income') {
+          incTotal += amt;
+          if (isCash) incCash += amt;
+          else incTransfer += amt;
+          if (branchSummary[t.branch]) branchSummary[t.branch].inc += amt;
+        } else {
+          expTotal += amt;
+          if (isCash) expCash += amt;
+          else expTransfer += amt;
+          if (branchSummary[t.branch]) branchSummary[t.branch].exp += amt;
+        }
       });
+
+      const netTotal = incTotal - expTotal;
 
       let timeLabel = 'ทั้งหมด';
       if (selectedTime === 'today') timeLabel = 'เฉพาะวันนี้';
@@ -2119,20 +2750,39 @@
         timeLabel = `ช่วง ${formatThaiShortDate(s)} ถึง ${formatThaiShortDate(e)}`;
       }
 
-      const branchLabel = selectedBranch === 'ALL' ? 'ทุกสาขา' : selectedBranch;
+      const branchLabel = selectedBranch === 'ALL'
+        ? 'ทุกสาขา_รวมส่วนตัว'
+        : (selectedBranch === 'BIZ_ONLY' ? '5_สาขาธุรกิจ' : selectedBranch);
+      const branchTitle = selectedBranch === 'ALL'
+        ? 'ทุกสาขา (+ส่วนตัว)'
+        : (selectedBranch === 'BIZ_ONLY' ? 'เฉพาะ 5 สาขาธุรกิจ' : selectedBranch);
+      const typeTitle = selectedType === 'income' ? 'เฉพาะรายรับ' : (selectedType === 'expense' ? 'เฉพาะรายจ่าย' : 'ทั้งรายรับและรายจ่าย');
 
       let csv = '\uFEFF';
-      csv += `"รายงานสรุปยอดค่าใช้จ่าย: ${branchLabel}"\r\n`;
+      csv += `"รายงานสรุปรับ-จ่าย Cash Flow: ${branchTitle} (${typeTitle})"\r\n`;
       csv += `"ช่วงเวลา: ${timeLabel}"\r\n`;
-      csv += `"ยอดรวมทั้งหมด:","${total.toFixed(2)} บาท"\r\n`;
-      csv += `"ยอดเงินโอน:","${transfer.toFixed(2)} บาท","ยอดเงินสด:","${cash.toFixed(2)} บาท"\r\n`;
-      csv += `"จำนวนรายการ:","${filtered.length} รายการ"\r\n\r\n`;
+      csv += `"รายรับรวม:","${incTotal.toFixed(2)}","โอน:","${incTransfer.toFixed(2)}","สด:","${incCash.toFixed(2)}"\r\n`;
+      csv += `"รายจ่ายรวม:","${expTotal.toFixed(2)}","โอน:","${expTransfer.toFixed(2)}","สด:","${expCash.toFixed(2)}"\r\n`;
+      csv += `"คงเหลือสุทธิ (รับ-จ่าย):","${netTotal.toFixed(2)}","จำนวนรายการ:","${filtered.length} รายการ"\r\n\r\n`;
 
-      csv += 'วันที่,สาขา,ช่องทาง,หมวดหมู่,ผู้บันทึก,รายละเอียด,จำนวนเงิน(บาท)\r\n';
+      if (selectedBranch === 'ALL' || selectedBranch === 'BIZ_ONLY') {
+        csv += `"สรุปรับ-จ่ายแยกรายสาขา"\r\n`;
+        csv += `สาขา,รายรับ(บาท),รายจ่าย(บาท),คงเหลือสุทธิ(บาท)\r\n`;
+        BRANCHES.filter(b => matchBranchFilter(b.id, selectedBranch)).forEach(b => {
+          const st = branchSummary[b.id];
+          csv += `"${b.id}","${st.inc.toFixed(2)}","${st.exp.toFixed(2)}","${(st.inc - st.exp).toFixed(2)}"\r\n`;
+        });
+        csv += `"รวมทั้งหมด","${incTotal.toFixed(2)}","${expTotal.toFixed(2)}","${netTotal.toFixed(2)}"\r\n\r\n`;
+      }
+
+      csv += 'วันที่,ประเภท,สาขา,ช่องทาง,หมวดหมู่,ผู้บันทึก,รายละเอียด,รายรับ(บาท),รายจ่าย(บาท)\r\n';
       filtered.forEach(t => {
+        const isInc = getTxType(t) === 'income';
         const cleanNote = (t.note || '').replace(/"/g, '""');
         const cleanRec = (t.recorder || 'ไม่ระบุ').replace(/"/g, '""');
-        csv += `"${t.date}","${t.branch}","${t.method}","${t.category}","${cleanRec}","${cleanNote}","${t.amount}"\r\n`;
+        const cleanCat = (t.category || '').replace(/"/g, '""');
+        const amt = Number(t.amount) || 0;
+        csv += `"${t.date}","${isInc ? 'รายรับ' : 'รายจ่าย'}","${t.branch}","${t.method}","${cleanCat}","${cleanRec}","${cleanNote}","${isInc ? amt.toFixed(2) : ''}","${!isInc ? amt.toFixed(2) : ''}"\r\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2145,7 +2795,7 @@
       a.click();
       document.body.removeChild(a);
       closeExportModal();
-      showToast(`ดาวน์โหลด Excel ${branchLabel} เรียบร้อย`);
+      showToast(`ดาวน์โหลด Excel ${branchTitle} เรียบร้อย`);
     }
 
     // BACKUP & RESTORE
@@ -2188,12 +2838,15 @@
       const d = new Date();
       const today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       transactions = [
-        { id: 's1', date: today, branch: 'สาขาเชียงใหม่', method: 'เงินโอน', amount: 3500, category: 'ค่าน้ำมันเชื้อเพลิง', note: 'ค่าน้ำมันรถบัส 12' },
-        { id: 's2', date: today, branch: 'สาขาลำพูน', method: 'เงินสด', amount: 1200, category: 'ค่าแรง / เบี้ยเลี้ยง', note: 'ค่าเบี้ยเลี้ยงคนขับ' },
-        { id: 's3', date: today, branch: 'สาขาบางพลี', method: 'เงินโอน', amount: 8500, category: 'ค่าซ่อมบำรุง / อะไหล่', note: 'เปลี่ยนผ้าเบรก' },
-        { id: 's4', date: today, branch: 'สาขาลำปาง', method: 'เงินสด', amount: 2000, category: 'ค่าใช้จ่ายทั่วไป', note: 'ของใช้สำนักงาน' },
-        { id: 's5', date: today, branch: 'สาขาระยอง', method: 'เงินโอน', amount: 4500, category: 'ค่าน้ำมันเชื้อเพลิง', note: 'รับส่งงานนิคม' },
-        { id: 's6', date: today, branch: 'ส่วนตัว', method: 'เงินโอน', amount: 1500, category: 'ค่าใช้จ่ายส่วนตัว', note: 'ของใช้ส่วนตัว' }
+        { id: 's1', type: 'income', date: today, branch: 'สาขาเชียงใหม่', method: 'เงินโอน', amount: 45000, category: 'ค่ารับ-ส่งพนักงาน/รถประจำสัญญา', note: 'ค่ารถรับส่งพนักงาน งวด 1' },
+        { id: 's2', type: 'expense', date: today, branch: 'สาขาเชียงใหม่', method: 'เงินโอน', amount: 3500, category: 'ค่าน้ำมันเชื้อเพลิง', note: 'ค่าน้ำมันรถบัส 12' },
+        { id: 's3', type: 'income', date: today, branch: 'สาขาลำพูน', method: 'เงินโอน', amount: 18000, category: 'ค่ารถเหมา/ท่องเที่ยว', note: 'รถเหมาทัวร์ 2 วัน' },
+        { id: 's4', type: 'expense', date: today, branch: 'สาขาลำพูน', method: 'เงินสด', amount: 1200, category: 'ค่าแรง / เบี้ยเลี้ยง', note: 'ค่าเบี้ยเลี้ยงคนขับ' },
+        { id: 's5', type: 'income', date: today, branch: 'สาขาบางพลี', method: 'เงินโอน', amount: 32000, category: 'รายได้อื่น ๆ (เช่น คู่เทียบ)', note: 'ค่าคู่เทียบงาน' },
+        { id: 's6', type: 'expense', date: today, branch: 'สาขาบางพลี', method: 'เงินโอน', amount: 8500, category: 'ค่าซ่อมบำรุง / อะไหล่', note: 'เปลี่ยนผ้าเบรก' },
+        { id: 's7', type: 'expense', date: today, branch: 'สาขาลำปาง', method: 'เงินสด', amount: 2000, category: 'ค่าใช้จ่ายทั่วไป', note: 'ของใช้สำนักงาน' },
+        { id: 's8', type: 'expense', date: today, branch: 'สาขาระยอง', method: 'เงินโอน', amount: 4500, category: 'ค่าน้ำมันเชื้อเพลิง', note: 'รับส่งงานนิคม' },
+        { id: 's9', type: 'expense', date: today, branch: 'ส่วนตัว', method: 'เงินโอน', amount: 1500, category: 'ค่าใช้จ่ายส่วนตัว', note: 'ของใช้ส่วนตัว' }
       ];
       safeSetStorage(transactions);
       updateCounts();
