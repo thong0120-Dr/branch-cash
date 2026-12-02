@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Cash Flow v4.0 - บันทึกรับ-จ่ายรายสาขา (Cloud Sync)</title>
+  <title>Cash Flow v4.5 - บันทึกรับ-จ่ายรายสาขา & หจก.ดีอาร์.บัสบอดี้</title>
   <style>
     * {
       box-sizing: border-box;
@@ -187,31 +187,120 @@
 
     /* TABS */
     .nav-tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
       background: #e2e8f0;
       padding: 4px;
       border-radius: 14px;
       margin-bottom: 16px;
-      max-width: 440px;
+      max-width: 660px;
       margin-left: auto;
       margin-right: auto;
     }
     .nav-tab {
-      flex: 1;
-      padding: 9px 8px;
+      padding: 8px 4px;
       text-align: center;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       border: none;
       background: transparent;
       color: #64748b;
       border-radius: 10px;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s;
+    }
+    @media (min-width: 520px) {
+      .nav-tab {
+        padding: 9px 8px;
+        font-size: 13px;
+      }
     }
     .nav-tab.active {
       background: #ffffff;
       color: #1d4ed8;
       box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+    .nav-tab.active-busbody {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79,70,229,0.28);
+    }
+
+    /* BUS BODY COMPANY THEME */
+    .busbody-banner {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(79,70,229,0.2);
+    }
+    .busbody-banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .busbody-banner-sub {
+      font-size: 11px;
+      color: #e0e7ff;
+      margin-top: 2px;
+    }
+    .btn-bb-excel {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #ffffff;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-bb-excel:active {
+      transform: scale(0.96);
+    }
+    .sub-nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #e0e7ff;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .sub-nav-tab {
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: #4338ca;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sub-nav-tab.active {
+      background: #ffffff;
+      color: #3730a3;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    .bb-sub-content {
+      display: none;
+    }
+    .bb-sub-content.active {
+      display: block;
     }
 
     /* CARD */
@@ -850,9 +939,9 @@
           <div class="brand-text">
             <div class="brand-title-wrap">
               <span class="brand-title">Cash Flow</span>
-              <span class="badge-ver">v4.0</span>
+              <span class="badge-ver">v4.5</span>
             </div>
-            <div class="brand-sub">บันทึกรับ-จ่าย & สรุปยอดรายสาขา</div>
+            <div class="brand-sub">รับ-จ่ายรายสาขา & หจก.ดีอาร์.บัสบอดี้</div>
           </div>
         </div>
 
@@ -888,6 +977,7 @@
       <button type="button" class="nav-tab active" id="tabBtnEntry" onclick="switchNavTab('entry')">➕ ลงรายการ</button>
       <button type="button" class="nav-tab" id="tabBtnDash" onclick="switchNavTab('dash')">📊 สรุปยอด</button>
       <button type="button" class="nav-tab" id="tabBtnHist" onclick="switchNavTab('hist')">📋 ประวัติ (<span id="histCount">0</span>)</button>
+      <button type="button" class="nav-tab" id="tabBtnBusBody" onclick="switchNavTab('busbody')">🏭 ดีอาร์.บัสบอดี้ (<span id="bbHistCount">0</span>)</button>
     </div>
 
     <!-- ================= TAB 1: FORM ================= -->
@@ -1183,6 +1273,248 @@
       </div>
     </div>
 
+    <!-- ================= TAB 4: หจก.ดีอาร์.บัสบอดี้ ================= -->
+    <div class="tab-content" id="tabContentBusBody">
+
+      <!-- แบนเนอร์ระบุบริษัทชัดเจน -->
+      <div class="busbody-banner">
+        <div>
+          <div class="busbody-banner-title">🏭 หจก.ดีอาร์.บัสบอดี้</div>
+          <div class="busbody-banner-sub">บัญชีรายรับ-รายจ่ายแยกบริษัท • ซิงก์คลาวด์อัตโนมัติ</div>
+        </div>
+        <button type="button" class="btn-bb-excel" onclick="openBusBodyExportModal()">📥 ส่งออก Excel</button>
+      </div>
+
+      <!-- เมนูย่อย 3 หน้าภายใน หจก.ดีอาร์.บัสบอดี้ -->
+      <div class="sub-nav-tabs">
+        <button type="button" class="sub-nav-tab active" id="bbSubBtnEntry" onclick="switchBusBodySubTab('entry')">➕ ลงรายการ</button>
+        <button type="button" class="sub-nav-tab" id="bbSubBtnDash" onclick="switchBusBodySubTab('dash')">📊 สรุปยอด</button>
+        <button type="button" class="sub-nav-tab" id="bbSubBtnHist" onclick="switchBusBodySubTab('hist')">📋 ประวัติ (<span id="bbSubHistCount">0</span>)</button>
+      </div>
+
+      <!-- SUB-TAB 1: ฟอร์มลงรับ-จ่าย หจก.ดีอาร์.บัสบอดี้ -->
+      <div class="bb-sub-content active" id="bbSubContentEntry">
+        <div class="card">
+          <div class="card-title">
+            <span id="bbEntryCardTitle">ลงค่าใช้จ่าย — หจก.ดีอาร์.บัสบอดี้</span>
+          </div>
+
+          <form id="bbExpenseForm" onsubmit="saveBusBodyTx(event)">
+            <!-- สลับประเภทรายการ (ค่าเริ่มต้น: ค่าใช้จ่ายขึ้นก่อน) -->
+            <div class="type-switcher">
+              <button type="button" class="type-btn active-expense" id="bbBtnTypeExpense" onclick="selectBusBodyTxType('expense')">
+                <span>🔴</span> รายจ่าย (ค่าใช้จ่าย)
+              </button>
+              <button type="button" class="type-btn" id="bbBtnTypeIncome" onclick="selectBusBodyTxType('income')">
+                <span>🟢</span> รายรับ (รายได้)
+              </button>
+            </div>
+            <input type="hidden" id="bbSelectedTxType" value="expense">
+
+            <!-- ช่องทางการเงิน -->
+            <div class="form-group">
+              <label class="form-label" id="bbPaymentMethodLabel">รูปแบบการจ่ายเงิน *</label>
+              <div class="payment-grid">
+                <button type="button" class="payment-btn selected-transfer" id="bbBtnTransfer" onclick="selectBusBodyPaymentMethod('เงินโอน')">
+                  <span>📱</span> เงินโอน
+                </button>
+                <button type="button" class="payment-btn" id="bbBtnCash" onclick="selectBusBodyPaymentMethod('เงินสด')">
+                  <span>💵</span> เงินสด
+                </button>
+              </div>
+              <input type="hidden" id="bbSelectedPaymentMethod" value="เงินโอน">
+            </div>
+
+            <!-- จำนวนเงิน -->
+            <div class="form-group">
+              <label class="form-label">จำนวนเงิน (บาท) *</label>
+              <div class="amount-input-box">
+                <span class="currency-sign">฿</span>
+                <input type="number" id="bbInputAmount" step="any" min="1" placeholder="0.00" required class="amount-input" inputmode="decimal">
+              </div>
+              <div class="quick-amounts">
+                <button type="button" class="quick-btn" onclick="bbAddMoney(500)">+500</button>
+                <button type="button" class="quick-btn" onclick="bbAddMoney(1000)">+1,000</button>
+                <button type="button" class="quick-btn" onclick="bbAddMoney(3000)">+3,000</button>
+                <button type="button" class="quick-btn" onclick="bbAddMoney(5000)">+5,000</button>
+                <button type="button" class="quick-btn" onclick="bbAddMoney(10000)">+10,000</button>
+                <button type="button" class="quick-btn quick-clear" onclick="bbClearMoney()">ล้างยอด</button>
+              </div>
+            </div>
+
+            <!-- วันที่ & หมวดหมู่ -->
+            <div class="form-group row-2">
+              <div>
+                <label class="form-label">วันที่ *</label>
+                <input type="date" id="bbInputDate" required class="form-input">
+              </div>
+              <div>
+                <label class="form-label" id="bbCategoryLabel">หมวดหมู่ค่าใช้จ่าย</label>
+                <select id="bbSelectCategory" class="form-select">
+                  <option value="ค่าวัสดุ / เหล็ก / อะไหล่ตัวถัง">🔩 ค่าวัสดุ / เหล็ก / อะไหล่ตัวถัง</option>
+                  <option value="ค่าแรงช่าง / เงินเดือน / เงินสัปดาห์">👷 ค่าแรงช่าง / เงินเดือน / เงินสัปดาห์</option>
+                  <option value="ค่าน้ำ / ค่าไฟ / ค่าเช่าโรงงาน">⚡ ค่าน้ำ / ค่าไฟ / ค่าเช่าโรงงาน</option>
+                  <option value="ค่าขนส่ง / ค่าน้ำมัน">🚚 ค่าขนส่ง / ค่าน้ำมัน</option>
+                  <option value="ค่าใช้จ่ายทั่วไป / สำนักงาน">📦 ค่าใช้จ่ายทั่วไป / สำนักงาน</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- รายละเอียด & ผู้ลงรายการ -->
+            <div class="form-group row-2">
+              <div>
+                <label class="form-label">รายละเอียด / หมายเหตุ</label>
+                <input type="text" id="bbInputNote" placeholder="เช่น ค่าเหล็กโครงรถ, ทะเบียน/ลูกค้า..." class="form-input">
+              </div>
+              <div>
+                <label class="form-label">ผู้ลงรายการ</label>
+                <input type="text" id="bbInputRecorder" placeholder="เช่น ทอง, บัญชี, แอดมิน" class="form-input">
+              </div>
+            </div>
+
+            <!-- ปุ่มบันทึก -->
+            <button type="submit" class="btn-submit" id="bbEntrySubmitBtn" style="background: #4f46e5;">
+              <span id="bbEntrySubmitText">💾 บันทึกค่าใช้จ่าย (ดีอาร์.บัสบอดี้)</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: สรุปรับ-จ่าย หจก.ดีอาร์.บัสบอดี้ -->
+      <div class="bb-sub-content" id="bbSubContentDash">
+        <div class="card" style="padding: 12px 16px;">
+          <div class="filter-bar">
+            <div class="time-pills">
+              <button type="button" class="pill-btn active" id="bbPMonth" onclick="setBusBodyTimeFilter('this_month')">เดือนนี้</button>
+              <button type="button" class="pill-btn" id="bbPToday" onclick="setBusBodyTimeFilter('today')">วันนี้</button>
+              <button type="button" class="pill-btn" id="bbPYear" onclick="setBusBodyTimeFilter('this_year')">ปีนี้</button>
+              <button type="button" class="pill-btn" id="bbPAll" onclick="setBusBodyTimeFilter('all')">ทั้งหมด</button>
+              <button type="button" class="pill-btn" id="bbPCustom" onclick="setBusBodyTimeFilter('custom')">📅 เลือกช่วงวัน</button>
+            </div>
+          </div>
+
+          <!-- กล่องเลือกช่วงวันที่แบบกำหนดเอง -->
+          <div id="bbDashCustomRangeBox" style="display: none; margin-top: 8px; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 130px;">
+              <span style="font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap;">📅 เริ่ม:</span>
+              <input type="date" id="bbDashStartDate" class="form-input" style="padding: 5px 8px; font-size: 12px; height: 32px; background: #ffffff;" onchange="renderBusBodyDashboard()">
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 130px;">
+              <span style="font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap;">ถึง:</span>
+              <input type="date" id="bbDashEndDate" class="form-input" style="padding: 5px 8px; font-size: 12px; height: 32px; background: #ffffff;" onchange="renderBusBodyDashboard()">
+            </div>
+            <div id="bbDashCustomSummaryBadge" style="font-size: 11px; font-weight: 700; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; padding: 2px 8px; border-radius: 6px; white-space: nowrap;">
+              ช่วงวันที่เลือก
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 3 การ์ด -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-income">
+            <div class="kpi-label" style="color: #059669;">🟢 รายรับรวม (ดีอาร์.บัสบอดี้)</div>
+            <div class="kpi-value" id="bbDashIncome" style="color: #059669;">฿0.00</div>
+            <div class="kpi-split" id="bbDashIncomeSplit">โอน: ฿0 | สด: ฿0</div>
+            <div class="kpi-sub" id="bbDashIncomeCount">0 รายการ</div>
+          </div>
+          <div class="kpi-card kpi-expense">
+            <div class="kpi-label" style="color: #dc2626;">🔴 รายจ่ายรวม (ดีอาร์.บัสบอดี้)</div>
+            <div class="kpi-value" id="bbDashExpense" style="color: #dc2626;">฿0.00</div>
+            <div class="kpi-split" id="bbDashExpenseSplit">โอน: ฿0 | สด: ฿0</div>
+            <div class="kpi-sub" id="bbDashExpenseCount">0 รายการ</div>
+          </div>
+          <div class="kpi-card kpi-net">
+            <div class="kpi-label" style="color: #4338ca;">💰 คงเหลือสุทธิ (รับ − จ่าย)</div>
+            <div class="kpi-value" id="bbDashNet" style="color: #0f172a;">฿0.00</div>
+            <div class="kpi-split" id="bbDashNetSplit">สุทธิโอน: ฿0 | สด: ฿0</div>
+            <div class="kpi-sub" id="bbDashCount">รวม 0 รายการ</div>
+          </div>
+        </div>
+
+        <!-- ตารางสรุปรับ-จ่ายแยกตามหมวดหมู่ -->
+        <div class="card">
+          <div class="card-title" style="flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span>📊 สรุปรับ-จ่าย แยกตามหมวดหมู่</span>
+              <span id="bbDashTablePeriodBadge" style="font-size: 10.5px; font-weight: 700; color: #4338ca; background: #eef2ff; padding: 2px 8px; border-radius: 6px;">เดือนนี้</span>
+            </div>
+            <button type="button" onclick="openBusBodyExportModal()" style="font-size: 11px; padding: 4px 8px; border: 1px solid #c7d2fe; background: #eef2ff; border-radius: 6px; cursor: pointer; color: #3730a3; font-weight: 600;">
+              📥 ส่งออก Excel
+            </button>
+          </div>
+          <div class="summary-table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>หมวดหมู่</th>
+                  <th>โอน</th>
+                  <th>สด</th>
+                  <th>รวม</th>
+                </tr>
+              </thead>
+              <tbody id="bbCategorySummaryTableBody">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: ประวัติ หจก.ดีอาร์.บัสบอดี้ -->
+      <div class="bb-sub-content" id="bbSubContentHist">
+        <div class="card">
+          <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+            <span>ประวัติ — หจก.ดีอาร์.บัสบอดี้</span>
+            <span id="bbHistSummaryBadge" style="font-size: 11px; font-weight: 700; color: #4338ca; background: #eef2ff; padding: 3px 8px; border-radius: 6px;">0 รายการ</span>
+          </div>
+
+          <!-- กรองประเภทรายการ -->
+          <div class="filter-bar" style="margin-bottom: 6px;">
+            <div class="time-pills">
+              <button type="button" class="pill-btn active" id="bbHistTypeAll" onclick="setBusBodyHistTypeFilter('all')">ทั้งหมด (รับ+จ่าย)</button>
+              <button type="button" class="pill-btn" id="bbHistTypeExpense" onclick="setBusBodyHistTypeFilter('expense')">🔴 รายจ่าย</button>
+              <button type="button" class="pill-btn" id="bbHistTypeIncome" onclick="setBusBodyHistTypeFilter('income')">🟢 รายรับ</button>
+            </div>
+          </div>
+
+          <!-- กรองช่วงเวลา -->
+          <div class="filter-bar" style="margin-bottom: 8px;">
+            <div class="time-pills">
+              <button type="button" class="pill-btn active" id="bbHistPAll" onclick="setBusBodyHistTimeFilter('all')">ทุกช่วงเวลา</button>
+              <button type="button" class="pill-btn" id="bbHistPMonth" onclick="setBusBodyHistTimeFilter('this_month')">เดือนนี้</button>
+              <button type="button" class="pill-btn" id="bbHistPToday" onclick="setBusBodyHistTimeFilter('today')">วันนี้</button>
+              <button type="button" class="pill-btn" id="bbHistPCustom" onclick="setBusBodyHistTimeFilter('custom')">📅 เลือกช่วงวัน</button>
+            </div>
+          </div>
+
+          <!-- กล่องเลือกช่วงวันที่เอง -->
+          <div id="bbHistCustomRangeBox" style="display: none; margin-bottom: 10px; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 130px;">
+              <span style="font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap;">📅 เริ่ม:</span>
+              <input type="date" id="bbHistStartDate" class="form-input" style="padding: 5px 8px; font-size: 12px; height: 32px; background: #ffffff;" onchange="renderBusBodyHistory()">
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 130px;">
+              <span style="font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap;">ถึง:</span>
+              <input type="date" id="bbHistEndDate" class="form-input" style="padding: 5px 8px; font-size: 12px; height: 32px; background: #ffffff;" onchange="renderBusBodyHistory()">
+            </div>
+            <div id="bbHistCustomDateBadge" style="font-size: 11px; font-weight: 700; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; padding: 2px 8px; border-radius: 6px; white-space: nowrap;">
+              ช่วงวันที่เลือก
+            </div>
+          </div>
+
+          <!-- ช่องค้นหา -->
+          <div style="margin-bottom: 12px;">
+            <input type="text" id="bbHistSearch" oninput="renderBusBodyHistory()" placeholder="🔍 ค้นหาหมวดหมู่, หมายเหตุ/ลูกค้า, ผู้บันทึก, ยอดเงิน..." class="form-input" style="font-size: 12px; padding: 8px 12px;">
+          </div>
+
+          <div id="bbHistoryListContainer" style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff;">
+            <!-- List rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
   </main>
 
   <!-- ================= MODAL: EDIT TRANSACTION ================= -->
@@ -1197,6 +1529,7 @@
 
       <form id="editExpenseForm" onsubmit="saveEditExpense(event)">
         <input type="hidden" id="editId">
+        <input type="hidden" id="editCompany" value="main">
 
         <!-- 0. ประเภทรายการ -->
         <div class="type-switcher" style="margin-bottom: 12px;">
@@ -1209,8 +1542,8 @@
         </div>
         <input type="hidden" id="editTxType" value="expense">
 
-        <!-- 1. สาขา -->
-        <div class="form-group">
+        <!-- 1. สาขา (ซ่อนอัตโนมัติเมื่อแก้ไขรายการ หจก.ดีอาร์.บัสบอดี้) -->
+        <div class="form-group" id="editBranchGroup">
           <label class="form-label">สาขา *</label>
           <select id="editBranch" class="form-select" required style="font-size: 14px; font-weight: 600;">
             <option value="สาขาเชียงใหม่">🏢 เชียงใหม่</option>
@@ -1297,8 +1630,17 @@
         <button type="button" onclick="closeExportModal()" style="border: none; background: none; font-size: 20px; cursor: pointer; color: #64748b;">✕</button>
       </div>
 
-      <!-- 1. เลือกสาขาที่ต้องการส่งออก -->
+      <!-- 0. เลือกบริษัทที่ต้องการส่งออก -->
       <div class="form-group">
+        <label class="form-label">เลือกบริษัท *</label>
+        <select id="exportCompanySelect" onchange="onExportCompanyChange()" class="form-select" style="font-size: 14px; padding: 10px 12px; font-weight: 700; color: #3730a3;">
+          <option value="main">🏢 บริษัทหลัก (5 สาขา + ส่วนตัว)</option>
+          <option value="busbody">🏭 หจก.ดีอาร์.บัสบอดี้</option>
+        </select>
+      </div>
+
+      <!-- 1. เลือกสาขาที่ต้องการส่งออก -->
+      <div class="form-group" id="exportBranchGroup">
         <label class="form-label">เลือกสาขาที่ต้องการส่งออก *</label>
         <select id="exportBranchSelect" onchange="updateExportPreview()" class="form-select" style="font-size: 14px; padding: 10px 12px; font-weight: 700; color: #1e3a8a;">
           <option value="ALL">📁 ทุกสาขา (รวมทั้งหมด + ส่วนตัว)</option>
@@ -1387,8 +1729,9 @@
         <button type="button" onclick="closeSettingsModal()" style="border: none; background: none; font-size: 20px; cursor: pointer;">✕</button>
       </div>
 
-      <div style="font-size: 13px; color: #475569; margin-bottom: 16px;">
-        ข้อมูลบันทึกอยู่ในเครื่องนี้: <strong id="storageItemCount">0</strong> รายการ
+      <div style="font-size: 13px; color: #475569; margin-bottom: 16px; line-height: 1.7;">
+        🏢 บริษัทหลัก (สาขา): <strong id="storageItemCount">0</strong> รายการ<br>
+        🏭 หจก.ดีอาร์.บัสบอดี้: <strong id="bbStorageItemCount">0</strong> รายการ
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -1425,6 +1768,15 @@
     let transactions = [];
     let currentTimeFilter = 'this_month';
 
+    let busbodyMemoryStorage = [];
+    const BUSBODY_STORAGE_KEY = 'dr_busbody_cash_data_v1';
+    let busbodyTransactions = [];
+    let currentNavTab = 'entry';
+    let currentBusBodySubTab = 'entry';
+    let currentBusBodyTimeFilter = 'this_month';
+    let currentBusBodyHistTimeFilter = 'all';
+    let currentBusBodyHistTypeFilter = 'all';
+
     const BRANCHES = [
       { id: 'สาขาเชียงใหม่', name: 'เชียงใหม่', icon: '🏢' },
       { id: 'สาขาลำพูน', name: 'ลำพูน', icon: '🏭' },
@@ -1450,6 +1802,20 @@
       { value: 'ค่ารับ-ส่งพนักงาน/รถประจำสัญญา', label: '🚌 ค่ารับ-ส่งพนักงาน/รถประจำสัญญา' },
       { value: 'ค่ารถเหมา/ท่องเที่ยว', label: '🚐 ค่ารถเหมา/ท่องเที่ยว' },
       { value: 'รายได้อื่น ๆ (เช่น คู่เทียบ)', label: '💼 รายได้อื่น ๆ (เช่น คู่เทียบ)' }
+    ];
+
+    const BUSBODY_EXPENSE_CATEGORIES = [
+      { value: 'ค่าวัสดุ / เหล็ก / อะไหล่ตัวถัง', label: '🔩 ค่าวัสดุ / เหล็ก / อะไหล่ตัวถัง' },
+      { value: 'ค่าแรงช่าง / เงินเดือน / เงินสัปดาห์', label: '👷 ค่าแรงช่าง / เงินเดือน / เงินสัปดาห์' },
+      { value: 'ค่าน้ำ / ค่าไฟ / ค่าเช่าโรงงาน', label: '⚡ ค่าน้ำ / ค่าไฟ / ค่าเช่าโรงงาน' },
+      { value: 'ค่าขนส่ง / ค่าน้ำมัน', label: '🚚 ค่าขนส่ง / ค่าน้ำมัน' },
+      { value: 'ค่าใช้จ่ายทั่วไป / สำนักงาน', label: '📦 ค่าใช้จ่ายทั่วไป / สำนักงาน' }
+    ];
+
+    const BUSBODY_INCOME_CATEGORIES = [
+      { value: 'ค่าประกอบรถบัส / ปรับปรุงรถ', label: '🔧 ค่าประกอบรถบัส / ปรับปรุงรถ' },
+      { value: 'ค่าขายอะไหล่ / อุปกรณ์', label: '🪟 ค่าขายอะไหล่ / อุปกรณ์' },
+      { value: 'รายได้อื่น ๆ', label: '💼 รายได้อื่น ๆ' }
     ];
 
     // Backward-compatible helper: old records without `type` are treated as 'expense'
@@ -1485,10 +1851,15 @@
       return absFmt;
     }
 
-    function populateCategorySelect(selectId, type, selectedVal = '') {
+    function populateCategorySelect(selectId, type, selectedVal = '', company = 'main') {
       const el = document.getElementById(selectId);
       if (!el) return;
-      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      let list;
+      if (company === 'busbody') {
+        list = type === 'income' ? BUSBODY_INCOME_CATEGORIES : BUSBODY_EXPENSE_CATEGORIES;
+      } else {
+        list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      }
       let html = list.map(c => `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`).join('');
       if (selectedVal && !list.some(c => c.value === selectedVal)) {
         html += `<option value="${escapeHtml(selectedVal)}">${escapeHtml(selectedVal)}</option>`;
@@ -1506,6 +1877,7 @@
     const SUPABASE_KEY = 'sb_publishable_fbBZcciL0RB8Y7BiFp-ONA_OMphoh2H';
     const SUPABASE_TABLE = 'dr_records';
     const CLOUD_COLLECTION = 'cashflow_expenses';
+    const BUSBODY_CLOUD_COLLECTION = 'dr_busbody_cashflow';
 
     const cloudHeaders = {
       'apikey': SUPABASE_KEY,
@@ -1582,7 +1954,102 @@
       }
     }
 
-    // CLOUD API: Complete Bidirectional Sync (Zero Data Loss)
+    function safeGetBusBodyStorage() {
+      const combined = new Map();
+      try {
+        if (typeof window.localStorage !== 'undefined' && window.localStorage !== null) {
+          const raw = window.localStorage.getItem(BUSBODY_STORAGE_KEY);
+          if (raw !== null) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              parsed.forEach(item => {
+                if (item && item.id && !combined.has(item.id)) {
+                  combined.set(item.id, item);
+                }
+              });
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('BusBody localStorage read failed', err);
+      }
+      if (Array.isArray(busbodyMemoryStorage)) {
+        busbodyMemoryStorage.forEach(item => {
+          if (item && item.id && !combined.has(item.id)) {
+            combined.set(item.id, item);
+          }
+        });
+      }
+      return Array.from(combined.values());
+    }
+
+    function safeSetBusBodyStorage(data) {
+      busbodyMemoryStorage = data;
+      try {
+        if (typeof window.localStorage !== 'undefined' && window.localStorage !== null) {
+          window.localStorage.setItem(BUSBODY_STORAGE_KEY, JSON.stringify(data));
+        }
+      } catch (err) {
+        console.warn('BusBody localStorage write failed', err);
+      }
+    }
+
+    async function syncCollectionWithCloud(collectionName, currentLocal) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?collection=eq.${collectionName}&order=updated_at.desc`, {
+        headers: cloudHeaders
+      });
+      if (!res.ok) throw new Error('Cloud HTTP ' + res.status);
+      const rows = await res.json();
+
+      const cloudMap = new Map();
+      rows.forEach(r => {
+        const it = r.data || {};
+        it.id = it.id || r.id;
+        if (it.id && !deletedIds.has(it.id)) {
+          it.synced = true;
+          cloudMap.set(it.id, it);
+        }
+      });
+
+      const toUpload = [];
+      currentLocal.forEach(it => {
+        if (it && it.id && !deletedIds.has(it.id) && !cloudMap.has(it.id)) {
+          const cloudPayload = { ...it, synced: true };
+          toUpload.push({
+            collection: collectionName,
+            id: it.id,
+            data: cloudPayload
+          });
+          cloudMap.set(it.id, cloudPayload);
+        }
+      });
+
+      if (toUpload.length > 0) {
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+            method: 'POST',
+            headers: {
+              ...cloudHeaders,
+              'Prefer': 'resolution=merge-duplicates,return=representation'
+            },
+            body: JSON.stringify(toUpload)
+          });
+        } catch(err) {
+          console.warn('Auto upload local to cloud failed:', collectionName, err);
+        }
+      }
+
+      const merged = Array.from(cloudMap.values());
+      merged.sort((a, b) => {
+        const da = a.date || '';
+        const db = b.date || '';
+        if (da !== db) return db.localeCompare(da);
+        return (b.id || '').localeCompare(a.id || '');
+      });
+      return merged;
+    }
+
+    // CLOUD API: Complete Bidirectional Sync for Both Companies (Zero Data Loss)
     async function syncWithCloud(showToastFeedback = false) {
       if (isSyncing) return;
       isSyncing = true;
@@ -1591,81 +2058,32 @@
       if (icon) icon.classList.add('rotating');
 
       try {
-        // 1. Fetch current cloud records from Supabase
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?collection=eq.${CLOUD_COLLECTION}&order=updated_at.desc`, {
-          headers: cloudHeaders
-        });
+        const [mergedMain, mergedBusBody] = await Promise.all([
+          syncCollectionWithCloud(CLOUD_COLLECTION, safeGetStorage()),
+          syncCollectionWithCloud(BUSBODY_CLOUD_COLLECTION, safeGetBusBodyStorage())
+        ]);
 
-        if (!res.ok) throw new Error('Cloud HTTP ' + res.status);
-        const rows = await res.json();
-
-        const cloudMap = new Map();
-        rows.forEach(r => {
-          const it = r.data || {};
-          it.id = it.id || r.id;
-          if (it.id && !deletedIds.has(it.id)) {
-            it.synced = true;
-            cloudMap.set(it.id, it);
-          }
-        });
-
-        // 2. Identify local items that need to be uploaded to cloud
-        const currentLocal = safeGetStorage();
-        const toUpload = [];
-        currentLocal.forEach(it => {
-          if (it && it.id && !deletedIds.has(it.id) && !cloudMap.has(it.id)) {
-            const cloudPayload = { ...it, synced: true };
-            toUpload.push({
-              collection: CLOUD_COLLECTION,
-              id: it.id,
-              data: cloudPayload
-            });
-            cloudMap.set(it.id, cloudPayload);
-          }
-        });
-
-        // 3. Upload missing items to cloud in bulk
-        if (toUpload.length > 0) {
-          try {
-            await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
-              method: 'POST',
-              headers: {
-                ...cloudHeaders,
-                'Prefer': 'resolution=merge-duplicates,return=representation'
-              },
-              body: JSON.stringify(toUpload)
-            });
-          } catch(err) {
-            console.warn('Auto upload local to cloud failed:', err);
-          }
-        }
-
-        // 4. Merge together: All cloud items sorted by date descending
-        const merged = Array.from(cloudMap.values());
-        merged.sort((a, b) => {
-          const da = a.date || '';
-          const db = b.date || '';
-          if (da !== db) return db.localeCompare(da);
-          return (b.id || '').localeCompare(a.id || '');
-        });
-
-        const prevLength = transactions.length;
-        transactions = merged;
+        transactions = mergedMain;
+        busbodyTransactions = mergedBusBody;
         safeSetStorage(transactions);
+        safeSetBusBodyStorage(busbodyTransactions);
+
         updateCounts();
         renderDashboard();
         renderHistoryList();
+        renderBusBodyDashboard();
+        renderBusBodyHistory();
 
         if (badge) {
           const now = new Date();
           const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-          badge.innerHTML = `<span class="status-dot"></span> <span>คลาวด์ออนไลน์ • ข้อมูลตรงกัน (${transactions.length} รายการ) • ${timeStr}</span>`;
+          badge.innerHTML = `<span class="status-dot"></span> <span>คลาวด์ออนไลน์ • บริษัทหลัก ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} • ${timeStr}</span>`;
           badge.className = 'cloud-status-pill';
           badge.title = `ซิงก์ล่าสุด: ${timeStr}`;
         }
 
         if (showToastFeedback) {
-          showToast(`✅ ซิงก์คลาวด์แล้ว: มีข้อมูล ${transactions.length} รายการ`);
+          showToast(`✅ ซิงก์แล้ว: บริษัทหลัก ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} รายการ`);
         }
       } catch (err) {
         console.warn('Cloud sync error, fallback to local:', err);
@@ -1682,20 +2100,29 @@
       }
     }
 
-    // Force upload all current local records to Cloud
+    // Force upload all current local records (Both Companies) to Cloud
     async function forcePushAllToCloud() {
-      const current = safeGetStorage();
-      if (current.length === 0) {
+      const currentMain = safeGetStorage();
+      const currentBB = safeGetBusBodyStorage();
+      const totalCount = currentMain.length + currentBB.length;
+      if (totalCount === 0) {
         showToast('ไม่มีข้อมูลในเครื่องให้ส่ง');
         return;
       }
-      showToast(`⏳ กำลังส่งข้อมูล ${current.length} รายการขึ้นคลาวด์...`);
+      showToast(`⏳ กำลังส่งข้อมูลทั้งหมด ${totalCount} รายการขึ้นคลาวด์...`);
       try {
-        const payload = current.map(it => ({
-          collection: CLOUD_COLLECTION,
-          id: it.id,
-          data: { ...it, synced: true }
-        }));
+        const payload = [
+          ...currentMain.map(it => ({
+            collection: CLOUD_COLLECTION,
+            id: it.id,
+            data: { ...it, synced: true }
+          })),
+          ...currentBB.map(it => ({
+            collection: BUSBODY_CLOUD_COLLECTION,
+            id: it.id,
+            data: { ...it, synced: true }
+          }))
+        ];
         const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
           method: 'POST',
           headers: {
@@ -1705,7 +2132,7 @@
           body: JSON.stringify(payload)
         });
         if (res.ok) {
-          showToast(`✅ ส่งข้อมูล ${current.length} รายการขึ้นคลาวด์สำเร็จแล้ว!`);
+          showToast(`✅ ส่งข้อมูล ${totalCount} รายการขึ้นคลาวด์สำเร็จแล้ว!`);
           closeSettingsModal();
           syncWithCloud(false);
         } else {
@@ -1724,9 +2151,12 @@
       const dateStr = `${d.getFullYear()}-${month}-${day}`;
       const dateEl = document.getElementById('inputDate');
       if (dateEl) dateEl.value = dateStr;
+      const bbDateEl = document.getElementById('bbInputDate');
+      if (bbDateEl) bbDateEl.value = dateStr;
 
-      // Default entry type: expense (ค่าใช้จ่ายขึ้นก่อน)
+      // Default entry type: expense (ค่าใช้จ่ายขึ้นก่อนทั้ง 2 บริษัท)
       selectTxType('expense');
+      selectBusBodyTxType('expense');
 
       // Remember last recorder name
       try {
@@ -1734,16 +2164,23 @@
         if (savedRecorder) {
           const recEl = document.getElementById('inputRecorder');
           if (recEl) recEl.value = savedRecorder;
+          const bbRecEl = document.getElementById('bbInputRecorder');
+          if (bbRecEl) bbRecEl.value = savedRecorder;
         }
       } catch (e) {}
 
       // 1. Load instant local cache first for zero wait time
       transactions = safeGetStorage();
       if (!Array.isArray(transactions)) transactions = [];
+      busbodyTransactions = safeGetBusBodyStorage();
+      if (!Array.isArray(busbodyTransactions)) busbodyTransactions = [];
+
       updateCounts();
       try {
         renderDashboard();
         renderHistoryList();
+        renderBusBodyDashboard();
+        renderBusBodyHistory();
       } catch(e) {
         console.warn('Initial render error:', e);
       }
@@ -1856,6 +2293,13 @@
       if (countEl) countEl.innerText = transactions.length;
       const storEl = document.getElementById('storageItemCount');
       if (storEl) storEl.innerText = transactions.length;
+
+      const bbCountEl = document.getElementById('bbHistCount');
+      if (bbCountEl) bbCountEl.innerText = busbodyTransactions.length;
+      const bbSubCountEl = document.getElementById('bbSubHistCount');
+      if (bbSubCountEl) bbSubCountEl.innerText = busbodyTransactions.length;
+      const bbStorEl = document.getElementById('bbStorageItemCount');
+      if (bbStorEl) bbStorEl.innerText = busbodyTransactions.length;
     }
 
     async function saveExpense(e) {
@@ -1961,16 +2405,579 @@
     }
 
     function switchNavTab(tab) {
+      currentNavTab = tab;
       document.getElementById('tabBtnEntry').className = tab === 'entry' ? 'nav-tab active' : 'nav-tab';
       document.getElementById('tabBtnDash').className = tab === 'dash' ? 'nav-tab active' : 'nav-tab';
       document.getElementById('tabBtnHist').className = tab === 'hist' ? 'nav-tab active' : 'nav-tab';
+      const bbBtn = document.getElementById('tabBtnBusBody');
+      if (bbBtn) bbBtn.className = tab === 'busbody' ? 'nav-tab active-busbody' : 'nav-tab';
 
       document.getElementById('tabContentEntry').className = tab === 'entry' ? 'tab-content active' : 'tab-content';
       document.getElementById('tabContentDash').className = tab === 'dash' ? 'tab-content active' : 'tab-content';
       document.getElementById('tabContentHist').className = tab === 'hist' ? 'tab-content active' : 'tab-content';
+      const bbContent = document.getElementById('tabContentBusBody');
+      if (bbContent) bbContent.className = tab === 'busbody' ? 'tab-content active' : 'tab-content';
 
       if (tab === 'dash') renderDashboard();
       if (tab === 'hist') renderHistoryList();
+      if (tab === 'busbody') {
+        renderBusBodyDashboard();
+        renderBusBodyHistory();
+      }
+    }
+
+    // ================= หจก.ดีอาร์.บัสบอดี้ MODULE =================
+    function switchBusBodySubTab(subTab) {
+      currentBusBodySubTab = subTab;
+      const bEntry = document.getElementById('bbSubBtnEntry');
+      const bDash = document.getElementById('bbSubBtnDash');
+      const bHist = document.getElementById('bbSubBtnHist');
+
+      if (bEntry) bEntry.className = subTab === 'entry' ? 'sub-nav-tab active' : 'sub-nav-tab';
+      if (bDash) bDash.className = subTab === 'dash' ? 'sub-nav-tab active' : 'sub-nav-tab';
+      if (bHist) bHist.className = subTab === 'hist' ? 'sub-nav-tab active' : 'sub-nav-tab';
+
+      const cEntry = document.getElementById('bbSubContentEntry');
+      const cDash = document.getElementById('bbSubContentDash');
+      const cHist = document.getElementById('bbSubContentHist');
+
+      if (cEntry) cEntry.className = subTab === 'entry' ? 'bb-sub-content active' : 'bb-sub-content';
+      if (cDash) cDash.className = subTab === 'dash' ? 'bb-sub-content active' : 'bb-sub-content';
+      if (cHist) cHist.className = subTab === 'hist' ? 'bb-sub-content active' : 'bb-sub-content';
+
+      if (subTab === 'dash') renderBusBodyDashboard();
+      if (subTab === 'hist') renderBusBodyHistory();
+    }
+
+    function selectBusBodyTxType(type) {
+      const txType = type === 'income' ? 'income' : 'expense';
+      const hiddenEl = document.getElementById('bbSelectedTxType');
+      if (hiddenEl) hiddenEl.value = txType;
+
+      const btnExp = document.getElementById('bbBtnTypeExpense');
+      const btnInc = document.getElementById('bbBtnTypeIncome');
+      if (btnExp) btnExp.className = txType === 'expense' ? 'type-btn active-expense' : 'type-btn';
+      if (btnInc) btnInc.className = txType === 'income' ? 'type-btn active-income' : 'type-btn';
+
+      const titleEl = document.getElementById('bbEntryCardTitle');
+      const payLabel = document.getElementById('bbPaymentMethodLabel');
+      const catLabel = document.getElementById('bbCategoryLabel');
+      const noteEl = document.getElementById('bbInputNote');
+      const subBtn = document.getElementById('bbEntrySubmitBtn');
+      const subText = document.getElementById('bbEntrySubmitText');
+
+      if (txType === 'income') {
+        if (titleEl) titleEl.innerText = 'ลงรายได้ — หจก.ดีอาร์.บัสบอดี้';
+        if (payLabel) payLabel.innerText = 'ช่องทางการรับเงิน *';
+        if (catLabel) catLabel.innerText = 'หมวดหมู่รายได้';
+        if (noteEl) noteEl.placeholder = 'เช่น ค่าประกอบรถบัส, ชื่อลูกค้า/ทะเบียนรถ...';
+        if (subBtn) {
+          subBtn.className = 'btn-submit income-mode';
+          subBtn.style.background = '#059669';
+        }
+        if (subText) subText.innerText = '💰 บันทึกรายได้ (ดีอาร์.บัสบอดี้)';
+      } else {
+        if (titleEl) titleEl.innerText = 'ลงค่าใช้จ่าย — หจก.ดีอาร์.บัสบอดี้';
+        if (payLabel) payLabel.innerText = 'รูปแบบการจ่ายเงิน *';
+        if (catLabel) catLabel.innerText = 'หมวดหมู่ค่าใช้จ่าย';
+        if (noteEl) noteEl.placeholder = 'เช่น ค่าเหล็กโครงรถ, อะไหล่, ช่าง...';
+        if (subBtn) {
+          subBtn.className = 'btn-submit';
+          subBtn.style.background = '#4f46e5';
+        }
+        if (subText) subText.innerText = '💾 บันทึกค่าใช้จ่าย (ดีอาร์.บัสบอดี้)';
+      }
+
+      populateCategorySelect('bbSelectCategory', txType, '', 'busbody');
+    }
+
+    function selectBusBodyPaymentMethod(method) {
+      document.getElementById('bbSelectedPaymentMethod').value = method;
+      const bTransfer = document.getElementById('bbBtnTransfer');
+      const bCash = document.getElementById('bbBtnCash');
+      if (method === 'เงินโอน') {
+        bTransfer.className = 'payment-btn selected-transfer';
+        bCash.className = 'payment-btn';
+      } else {
+        bTransfer.className = 'payment-btn';
+        bCash.className = 'payment-btn selected-cash';
+      }
+    }
+
+    function bbAddMoney(amt) {
+      const el = document.getElementById('bbInputAmount');
+      const cur = parseFloat(el.value) || 0;
+      el.value = (cur + amt);
+    }
+
+    function bbClearMoney() {
+      document.getElementById('bbInputAmount').value = '';
+    }
+
+    async function saveBusBodyTx(e) {
+      e.preventDefault();
+      const txType = document.getElementById('bbSelectedTxType').value === 'income' ? 'income' : 'expense';
+      const method = document.getElementById('bbSelectedPaymentMethod').value;
+      const amtEl = document.getElementById('bbInputAmount');
+      const amount = parseFloat(amtEl.value);
+      const date = document.getElementById('bbInputDate').value;
+      const category = document.getElementById('bbSelectCategory').value;
+      const note = document.getElementById('bbInputNote').value.trim();
+      const recorder = (document.getElementById('bbInputRecorder').value || '').trim();
+
+      if (!amount || amount <= 0) {
+        showToast('กรุณาระบุจำนวนเงิน');
+        return;
+      }
+
+      if (recorder) {
+        try {
+          localStorage.setItem('last_cashflow_recorder', recorder);
+          const mainRecEl = document.getElementById('inputRecorder');
+          if (mainRecEl && !mainRecEl.value) mainRecEl.value = recorder;
+        } catch(e){}
+      }
+
+      const item = {
+        id: 'bb_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        company: 'หจก.ดีอาร์.บัสบอดี้',
+        branch: 'หจก.ดีอาร์.บัสบอดี้',
+        type: txType,
+        date: date,
+        method: method,
+        amount: amount,
+        category: category,
+        note: note || '-',
+        recorder: recorder || 'ไม่ระบุ',
+        synced: false
+      };
+
+      busbodyTransactions.unshift(item);
+      safeSetBusBodyStorage(busbodyTransactions);
+
+      amtEl.value = '';
+      document.getElementById('bbInputNote').value = '';
+
+      updateCounts();
+      try {
+        renderBusBodyDashboard();
+        renderBusBodyHistory();
+      } catch(err) {
+        console.warn('BusBody render error:', err);
+      }
+
+      const typeWord = txType === 'income' ? 'รายรับ' : 'รายจ่าย';
+      showToast(`⏳ กำลังบันทึก${typeWord} หจก.ดีอาร์.บัสบอดี้ ฿${amount.toLocaleString()}...`);
+
+      try {
+        const payload = {
+          collection: BUSBODY_CLOUD_COLLECTION,
+          id: item.id,
+          data: { ...item, synced: true }
+        };
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+          method: 'POST',
+          headers: {
+            ...cloudHeaders,
+            'Prefer': 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          item.synced = true;
+          safeSetBusBodyStorage(busbodyTransactions);
+          showToast(`✅ บันทึก${typeWord} หจก.ดีอาร์.บัสบอดี้ ขึ้นคลาวด์แล้ว`);
+        } else {
+          throw new Error('HTTP ' + res.status);
+        }
+      } catch (err) {
+        console.warn('BusBody cloud sync error, saved locally:', err);
+        showToast(`⚠️ บันทึกในเครื่องแล้ว ระบบจะซิงก์ขึ้นคลาวด์ให้อัตโนมัติ`);
+      }
+    }
+
+    async function deleteBusBodyItem(id) {
+      if (confirm('ต้องการลบรายการของ หจก.ดีอาร์.บัสบอดี้ นี้ใช่หรือไม่? (จะลบออกจากคลาวด์ของทุกคนด้วย)')) {
+        markIdDeleted(id);
+        busbodyTransactions = busbodyTransactions.filter(t => t.id !== id);
+        safeSetBusBodyStorage(busbodyTransactions);
+        updateCounts();
+        renderBusBodyDashboard();
+        renderBusBodyHistory();
+        showToast('🗑️ ลบรายการ หจก.ดีอาร์.บัสบอดี้ เรียบร้อย');
+
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?collection=eq.${BUSBODY_CLOUD_COLLECTION}&id=eq.${id}`, {
+            method: 'DELETE',
+            headers: cloudHeaders
+          });
+        } catch(e) {
+          console.warn('Delete BusBody cloud failed:', e);
+        }
+      }
+    }
+
+    function setBusBodyTimeFilter(filter) {
+      currentBusBodyTimeFilter = filter;
+      const bToday = document.getElementById('bbPToday');
+      const bMonth = document.getElementById('bbPMonth');
+      const bYear = document.getElementById('bbPYear');
+      const bAll = document.getElementById('bbPAll');
+      const bCustom = document.getElementById('bbPCustom');
+
+      if (bToday) bToday.className = filter === 'today' ? 'pill-btn active' : 'pill-btn';
+      if (bMonth) bMonth.className = filter === 'this_month' ? 'pill-btn active' : 'pill-btn';
+      if (bYear) bYear.className = filter === 'this_year' ? 'pill-btn active' : 'pill-btn';
+      if (bAll) bAll.className = filter === 'all' ? 'pill-btn active' : 'pill-btn';
+      if (bCustom) bCustom.className = filter === 'custom' ? 'pill-btn active' : 'pill-btn';
+
+      const customBox = document.getElementById('bbDashCustomRangeBox');
+      if (customBox) {
+        customBox.style.display = filter === 'custom' ? 'flex' : 'none';
+        if (filter === 'custom') {
+          const sEl = document.getElementById('bbDashStartDate');
+          const eEl = document.getElementById('bbDashEndDate');
+          const now = new Date();
+          const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+          if (sEl && !sEl.value) sEl.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
+          if (eEl && !eEl.value) eEl.value = todayStr;
+        }
+      }
+      renderBusBodyDashboard();
+    }
+
+    function renderBusBodyDashboard() {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+
+      const filtered = busbodyTransactions.filter(t => {
+        const parts = (t.date || '').split('-');
+        const tYear = parseInt(parts[0], 10);
+        const tMonth = parseInt(parts[1], 10) - 1;
+        if (currentBusBodyTimeFilter === 'today') return t.date === todayStr;
+        if (currentBusBodyTimeFilter === 'this_month') return (tYear === currentYear && tMonth === currentMonth);
+        if (currentBusBodyTimeFilter === 'this_year') return tYear === currentYear;
+        if (currentBusBodyTimeFilter === 'custom') {
+          const sEl = document.getElementById('bbDashStartDate');
+          const eEl = document.getElementById('bbDashEndDate');
+          const start = sEl ? sEl.value : '';
+          const end = eEl ? eEl.value : '';
+          if (start && end) return t.date >= start && t.date <= end;
+          if (start) return t.date >= start;
+          if (end) return t.date <= end;
+        }
+        return true;
+      });
+
+      let incTotal = 0, incTransfer = 0, incCash = 0, incCount = 0;
+      let expTotal = 0, expTransfer = 0, expCash = 0, expCount = 0;
+
+      const incCatMap = {};
+      BUSBODY_INCOME_CATEGORIES.forEach(c => incCatMap[c.value] = { label: c.label, transfer: 0, cash: 0, total: 0 });
+      const expCatMap = {};
+      BUSBODY_EXPENSE_CATEGORIES.forEach(c => expCatMap[c.value] = { label: c.label, transfer: 0, cash: 0, total: 0 });
+
+      filtered.forEach(t => {
+        const amt = Number(t.amount) || 0;
+        const type = getTxType(t);
+        const isCash = t.method === 'เงินสด';
+        const cat = t.category || 'อื่น ๆ';
+
+        if (type === 'income') {
+          incTotal += amt;
+          incCount++;
+          if (isCash) incCash += amt;
+          else incTransfer += amt;
+          if (!incCatMap[cat]) incCatMap[cat] = { label: '🟢 ' + cat, transfer: 0, cash: 0, total: 0 };
+          incCatMap[cat].total += amt;
+          if (isCash) incCatMap[cat].cash += amt;
+          else incCatMap[cat].transfer += amt;
+        } else {
+          expTotal += amt;
+          expCount++;
+          if (isCash) expCash += amt;
+          else expTransfer += amt;
+          if (!expCatMap[cat]) expCatMap[cat] = { label: '🔴 ' + cat, transfer: 0, cash: 0, total: 0 };
+          expCatMap[cat].total += amt;
+          if (isCash) expCatMap[cat].cash += amt;
+          else expCatMap[cat].transfer += amt;
+        }
+      });
+
+      const netTotal = incTotal - expTotal;
+      const netTransfer = incTransfer - expTransfer;
+      const netCash = incCash - expCash;
+
+      let periodLabel = '';
+      let periodShort = 'ทั้งหมด';
+      if (currentBusBodyTimeFilter === 'today') { periodLabel = ' (วันนี้)'; periodShort = 'วันนี้'; }
+      else if (currentBusBodyTimeFilter === 'this_month') { periodLabel = ' (เดือนนี้)'; periodShort = 'เดือนนี้'; }
+      else if (currentBusBodyTimeFilter === 'this_year') { periodLabel = ' (ปีนี้)'; periodShort = 'ปีนี้'; }
+      else if (currentBusBodyTimeFilter === 'custom') {
+        const sEl = document.getElementById('bbDashStartDate');
+        const eEl = document.getElementById('bbDashEndDate');
+        const start = sEl ? sEl.value : '';
+        const end = eEl ? eEl.value : '';
+        if (start && end) {
+          periodLabel = ` (${formatThaiShortDate(start)} - ${formatThaiShortDate(end)})`;
+          periodShort = `${formatThaiShortDate(start)} - ${formatThaiShortDate(end)}`;
+        } else {
+          periodShort = 'เลือกช่วงวัน';
+        }
+      }
+
+      const elInc = document.getElementById('bbDashIncome');
+      const elIncSplit = document.getElementById('bbDashIncomeSplit');
+      const elIncCount = document.getElementById('bbDashIncomeCount');
+      const elExp = document.getElementById('bbDashExpense');
+      const elExpSplit = document.getElementById('bbDashExpenseSplit');
+      const elExpCount = document.getElementById('bbDashExpenseCount');
+      const elNet = document.getElementById('bbDashNet');
+      const elNetSplit = document.getElementById('bbDashNetSplit');
+      const elCount = document.getElementById('bbDashCount');
+      const elPeriodBadge = document.getElementById('bbDashTablePeriodBadge');
+
+      if (elInc) elInc.innerText = formatBaht(incTotal);
+      if (elIncSplit) elIncSplit.innerText = `โอน: ${formatBahtCompact(incTransfer)} | สด: ${formatBahtCompact(incCash)}`;
+      if (elIncCount) elIncCount.innerText = `${incCount} รายการ${periodLabel}`;
+
+      if (elExp) elExp.innerText = formatBaht(expTotal);
+      if (elExpSplit) elExpSplit.innerText = `โอน: ${formatBahtCompact(expTransfer)} | สด: ${formatBahtCompact(expCash)}`;
+      if (elExpCount) elExpCount.innerText = `${expCount} รายการ${periodLabel}`;
+
+      if (elNet) {
+        elNet.innerText = formatSignedBaht(netTotal, false);
+        elNet.style.color = netTotal > 0.001 ? '#059669' : (netTotal < -0.001 ? '#dc2626' : '#0f172a');
+      }
+      if (elNetSplit) elNetSplit.innerText = `สุทธิโอน: ${formatSignedBaht(netTransfer, true)} | สด: ${formatSignedBaht(netCash, true)}`;
+      if (elCount) elCount.innerText = `รวม ${filtered.length} รายการ${periodLabel}`;
+      if (elPeriodBadge) elPeriodBadge.innerText = periodShort;
+
+      const customBadge = document.getElementById('bbDashCustomSummaryBadge');
+      if (customBadge && currentBusBodyTimeFilter === 'custom') {
+        const sEl = document.getElementById('bbDashStartDate');
+        const eEl = document.getElementById('bbDashEndDate');
+        const start = sEl ? sEl.value : '';
+        const end = eEl ? eEl.value : '';
+        if (start && end) customBadge.innerText = `ช่วง ${formatThaiShortDate(start)} - ${formatThaiShortDate(end)}`;
+        else if (start) customBadge.innerText = `ตั้งแต่ ${formatThaiShortDate(start)}`;
+        else if (end) customBadge.innerText = `ถึง ${formatThaiShortDate(end)}`;
+        else customBadge.innerText = 'เลือกช่วงวันที่';
+      }
+
+      const tbody = document.getElementById('bbCategorySummaryTableBody');
+      if (tbody) {
+        let html = `<tr style="background: #ecfdf5;"><td colspan="4" style="font-weight: 800; color: #065f46;">🟢 รายได้แยกตามหมวดหมู่</td></tr>`;
+        Object.values(incCatMap).forEach(st => {
+          const cls = st.total > 0 ? 'text-income' : 'text-zero';
+          html += `
+            <tr>
+              <td style="color: #1e293b;">${escapeHtml(st.label)}</td>
+              <td class="${st.transfer > 0 ? '' : 'text-zero'}">${formatBahtCompact(st.transfer)}</td>
+              <td class="${st.cash > 0 ? '' : 'text-zero'}">${formatBahtCompact(st.cash)}</td>
+              <td class="${cls}">${formatBahtCompact(st.total)}</td>
+            </tr>
+          `;
+        });
+        html += `
+          <tr class="row-subtotal">
+            <td style="color: #059669;">รวมรายรับทั้งหมด</td>
+            <td class="text-income">${formatBahtCompact(incTransfer)}</td>
+            <td class="text-income">${formatBahtCompact(incCash)}</td>
+            <td class="text-income">${formatBahtCompact(incTotal)}</td>
+          </tr>
+        `;
+
+        html += `<tr style="background: #fef2f2;"><td colspan="4" style="font-weight: 800; color: #991b1b;">🔴 ค่าใช้จ่ายแยกตามหมวดหมู่</td></tr>`;
+        Object.values(expCatMap).forEach(st => {
+          const cls = st.total > 0 ? 'text-expense' : 'text-zero';
+          html += `
+            <tr>
+              <td style="color: #1e293b;">${escapeHtml(st.label)}</td>
+              <td class="${st.transfer > 0 ? '' : 'text-zero'}">${formatBahtCompact(st.transfer)}</td>
+              <td class="${st.cash > 0 ? '' : 'text-zero'}">${formatBahtCompact(st.cash)}</td>
+              <td class="${cls}">${formatBahtCompact(st.total)}</td>
+            </tr>
+          `;
+        });
+        html += `
+          <tr class="row-subtotal">
+            <td style="color: #dc2626;">รวมรายจ่ายทั้งหมด</td>
+            <td class="text-expense">${formatBahtCompact(expTransfer)}</td>
+            <td class="text-expense">${formatBahtCompact(expCash)}</td>
+            <td class="text-expense">${formatBahtCompact(expTotal)}</td>
+          </tr>
+        `;
+
+        const netCls = netTotal > 0.001 ? 'text-income' : (netTotal < -0.001 ? 'text-expense' : '');
+        const netTrCls = netTransfer > 0.001 ? 'text-income' : (netTransfer < -0.001 ? 'text-expense' : '');
+        const netCsCls = netCash > 0.001 ? 'text-income' : (netCash < -0.001 ? 'text-expense' : '');
+        html += `
+          <tr class="row-total">
+            <td>💰 คงเหลือสุทธิ (รับ − จ่าย)</td>
+            <td class="${netTrCls}">${formatSignedBaht(netTransfer, true)}</td>
+            <td class="${netCsCls}">${formatSignedBaht(netCash, true)}</td>
+            <td class="${netCls}">${formatSignedBaht(netTotal, true)}</td>
+          </tr>
+        `;
+        tbody.innerHTML = html;
+      }
+    }
+
+    function setBusBodyHistTypeFilter(type) {
+      currentBusBodyHistTypeFilter = type;
+      const bAll = document.getElementById('bbHistTypeAll');
+      const bExp = document.getElementById('bbHistTypeExpense');
+      const bInc = document.getElementById('bbHistTypeIncome');
+      if (bAll) bAll.className = type === 'all' ? 'pill-btn active' : 'pill-btn';
+      if (bExp) bExp.className = type === 'expense' ? 'pill-btn active-expense' : 'pill-btn';
+      if (bInc) bInc.className = type === 'income' ? 'pill-btn active-income' : 'pill-btn';
+      renderBusBodyHistory();
+    }
+
+    function setBusBodyHistTimeFilter(filter) {
+      currentBusBodyHistTimeFilter = filter;
+      const bAll = document.getElementById('bbHistPAll');
+      const bMonth = document.getElementById('bbHistPMonth');
+      const bToday = document.getElementById('bbHistPToday');
+      const bCustom = document.getElementById('bbHistPCustom');
+
+      if (bAll) bAll.className = filter === 'all' ? 'pill-btn active' : 'pill-btn';
+      if (bMonth) bMonth.className = filter === 'this_month' ? 'pill-btn active' : 'pill-btn';
+      if (bToday) bToday.className = filter === 'today' ? 'pill-btn active' : 'pill-btn';
+      if (bCustom) bCustom.className = filter === 'custom' ? 'pill-btn active' : 'pill-btn';
+
+      const box = document.getElementById('bbHistCustomRangeBox');
+      if (box) {
+        box.style.display = filter === 'custom' ? 'flex' : 'none';
+        if (filter === 'custom') {
+          const sEl = document.getElementById('bbHistStartDate');
+          const eEl = document.getElementById('bbHistEndDate');
+          const dashStart = document.getElementById('bbDashStartDate');
+          const dashEnd = document.getElementById('bbDashEndDate');
+          const now = new Date();
+          const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+          if (sEl && !sEl.value) sEl.value = (dashStart && dashStart.value) ? dashStart.value : `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
+          if (eEl && !eEl.value) eEl.value = (dashEnd && dashEnd.value) ? dashEnd.value : todayStr;
+        }
+      }
+      renderBusBodyHistory();
+    }
+
+    function renderBusBodyHistory() {
+      const searchEl = document.getElementById('bbHistSearch');
+      const search = (searchEl ? searchEl.value || '' : '').toLowerCase();
+      const container = document.getElementById('bbHistoryListContainer');
+      if (!container) return;
+
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+
+      const filtered = busbodyTransactions.filter(t => {
+        const txType = getTxType(t);
+        const typeLabelText = txType === 'income' ? 'รายรับ รายได้' : 'รายจ่าย ค่าใช้จ่าย';
+        const typeMatch = currentBusBodyHistTypeFilter === 'all' || txType === currentBusBodyHistTypeFilter;
+
+        const textMatch = (t.note || '').toLowerCase().includes(search) ||
+                          (t.category || '').toLowerCase().includes(search) ||
+                          (t.recorder || '').toLowerCase().includes(search) ||
+                          typeLabelText.includes(search) ||
+                          (t.amount || '').toString().includes(search);
+
+        const parts = (t.date || '').split('-');
+        const tYear = parseInt(parts[0], 10);
+        const tMonth = parseInt(parts[1], 10) - 1;
+        let timeMatch = true;
+        if (currentBusBodyHistTimeFilter === 'today') timeMatch = t.date === todayStr;
+        else if (currentBusBodyHistTimeFilter === 'this_month') timeMatch = (tYear === currentYear && tMonth === currentMonth);
+        else if (currentBusBodyHistTimeFilter === 'custom') {
+          const sEl = document.getElementById('bbHistStartDate');
+          const eEl = document.getElementById('bbHistEndDate');
+          const start = sEl ? sEl.value : '';
+          const end = eEl ? eEl.value : '';
+          if (start && end) timeMatch = t.date >= start && t.date <= end;
+          else if (start) timeMatch = t.date >= start;
+          else if (end) timeMatch = t.date <= end;
+        }
+
+        return typeMatch && textMatch && timeMatch;
+      });
+
+      const summaryBadge = document.getElementById('bbHistSummaryBadge');
+      if (summaryBadge) {
+        let sumInc = 0, sumExp = 0;
+        filtered.forEach(t => {
+          const amt = Number(t.amount) || 0;
+          if (getTxType(t) === 'income') sumInc += amt;
+          else sumExp += amt;
+        });
+        if (currentBusBodyHistTypeFilter === 'income') {
+          summaryBadge.innerText = `${filtered.length} รายการ (รับ +${formatBahtCompact(sumInc)})`;
+          summaryBadge.style.color = '#059669';
+          summaryBadge.style.background = '#ecfdf5';
+        } else if (currentBusBodyHistTypeFilter === 'expense') {
+          summaryBadge.innerText = `${filtered.length} รายการ (จ่าย -${formatBahtCompact(sumExp)})`;
+          summaryBadge.style.color = '#dc2626';
+          summaryBadge.style.background = '#fef2f2';
+        } else {
+          const net = sumInc - sumExp;
+          summaryBadge.innerText = `${filtered.length} รายการ | รับ ${formatBahtCompact(sumInc)} • จ่าย ${formatBahtCompact(sumExp)} • สุทธิ ${formatSignedBaht(net, true)}`;
+          summaryBadge.style.color = '#4338ca';
+          summaryBadge.style.background = '#eef2ff';
+        }
+      }
+
+      const customBadge = document.getElementById('bbHistCustomDateBadge');
+      if (customBadge && currentBusBodyHistTimeFilter === 'custom') {
+        const sEl = document.getElementById('bbHistStartDate');
+        const eEl = document.getElementById('bbHistEndDate');
+        const start = sEl ? sEl.value : '';
+        const end = eEl ? eEl.value : '';
+        if (start && end) customBadge.innerText = `ช่วง ${formatThaiShortDate(start)} - ${formatThaiShortDate(end)}`;
+        else if (start) customBadge.innerText = `ตั้งแต่ ${formatThaiShortDate(start)}`;
+        else if (end) customBadge.innerText = `ถึง ${formatThaiShortDate(end)}`;
+        else customBadge.innerText = 'เลือกช่วงวันที่';
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding: 24px; text-align: center; color: #94a3b8; font-size: 13px;">ยังไม่มีรายการของ หจก.ดีอาร์.บัสบอดี้ หรือไม่พบข้อมูลตามเงื่อนไขที่เลือก</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const isIncome = getTxType(t) === 'income';
+        const isTransfer = t.method === 'เงินโอน';
+        const recorderBadge = t.recorder && t.recorder !== 'ไม่ระบุ' ? `<span class="h-tag" style="background: #f1f5f9; color: #475569;">👤 ${escapeHtml(t.recorder)}</span>` : '';
+        const typeBadge = isIncome
+          ? `<span class="h-tag tag-income">🟢 รายรับ</span>`
+          : `<span class="h-tag tag-expense">🔴 รายจ่าย</span>`;
+        const amtText = isIncome ? `+${formatBahtCompact(t.amount)}` : `-${formatBahtCompact(t.amount)}`;
+        return `
+          <div class="history-item">
+            <div class="h-left">
+              <div class="h-branch">
+                ${typeBadge}
+                <span class="h-tag ${isTransfer ? 'tag-transfer' : 'tag-cash'}">
+                  ${isTransfer ? '📱 เงินโอน' : '💵 เงินสด'}
+                </span>
+                ${recorderBadge}
+              </div>
+              <div class="h-desc" style="color: #1e293b; font-weight: 600;">${escapeHtml(t.category)}</div>
+              <div class="h-desc">${escapeHtml(t.note)}</div>
+              <div class="h-date">${escapeHtml(t.date)}</div>
+            </div>
+            <div class="h-right">
+              <div class="h-amount ${isIncome ? 'amt-income' : 'amt-expense'}">${amtText}</div>
+              <button type="button" class="btn-del" onclick="openEditModal('${t.id}', 'busbody')" title="แก้ไข" style="color: #4f46e5; font-size: 16px; cursor: pointer;">✏️</button>
+              <button type="button" class="btn-del" onclick="deleteBusBodyItem('${t.id}')" title="ลบ" style="color: #ef4444; font-size: 16px; cursor: pointer;">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function formatThaiShortDate(dateStr) {
@@ -2455,6 +3462,7 @@
     // ================= EDIT TRANSACTION LOGIC =================
     function selectEditTxType(type, preserveCategory = '') {
       const txType = type === 'income' ? 'income' : 'expense';
+      const company = (document.getElementById('editCompany')?.value === 'busbody') ? 'busbody' : 'main';
       const hiddenEl = document.getElementById('editTxType');
       if (hiddenEl) hiddenEl.value = txType;
 
@@ -2466,30 +3474,42 @@
       const titleEl = document.getElementById('editModalTitle');
       const payLabel = document.getElementById('editPaymentLabel');
       const subBtn = document.getElementById('editSubmitBtn');
+      const companySuffix = company === 'busbody' ? ' (หจก.ดีอาร์.บัสบอดี้)' : '';
 
       if (txType === 'income') {
-        if (titleEl) titleEl.innerText = 'แก้ไขรายการรายได้';
+        if (titleEl) titleEl.innerText = 'แก้ไขรายการรายได้' + companySuffix;
         if (payLabel) payLabel.innerText = 'ช่องทางการรับเงิน *';
         if (subBtn) subBtn.style.background = '#059669';
       } else {
-        if (titleEl) titleEl.innerText = 'แก้ไขรายการค่าใช้จ่าย';
+        if (titleEl) titleEl.innerText = 'แก้ไขรายการค่าใช้จ่าย' + companySuffix;
         if (payLabel) payLabel.innerText = 'รูปแบบการจ่ายเงิน *';
-        if (subBtn) subBtn.style.background = '#2563eb';
+        if (subBtn) subBtn.style.background = company === 'busbody' ? '#4f46e5' : '#2563eb';
       }
 
-      populateCategorySelect('editCategory', txType, preserveCategory);
+      populateCategorySelect('editCategory', txType, preserveCategory, company);
     }
 
-    function openEditModal(id) {
-      const item = transactions.find(t => t.id === id);
+    function openEditModal(id, company = 'main') {
+      const isBB = company === 'busbody';
+      const list = isBB ? busbodyTransactions : transactions;
+      const item = list.find(t => t.id === id);
       if (!item) return;
 
       document.getElementById('editId').value = item.id;
+      document.getElementById('editCompany').value = isBB ? 'busbody' : 'main';
       document.getElementById('editDate').value = item.date;
-      document.getElementById('editBranch').value = item.branch;
       document.getElementById('editAmount').value = item.amount;
       document.getElementById('editNote').value = item.note && item.note !== '-' ? item.note : '';
       document.getElementById('editRecorder').value = item.recorder && item.recorder !== 'ไม่ระบุ' ? item.recorder : '';
+
+      const branchGroup = document.getElementById('editBranchGroup');
+      const branchEl = document.getElementById('editBranch');
+      if (isBB) {
+        if (branchGroup) branchGroup.style.display = 'none';
+      } else {
+        if (branchGroup) branchGroup.style.display = 'block';
+        if (branchEl) branchEl.value = item.branch;
+      }
 
       selectEditTxType(getTxType(item), item.category || '');
       selectEditPaymentMethod(item.method || 'เงินโอน');
@@ -2516,8 +3536,9 @@
     async function saveEditExpense(e) {
       e.preventDefault();
       const id = document.getElementById('editId').value;
+      const isBB = document.getElementById('editCompany').value === 'busbody';
       const txType = document.getElementById('editTxType').value === 'income' ? 'income' : 'expense';
-      const branch = document.getElementById('editBranch').value;
+      const branch = isBB ? 'หจก.ดีอาร์.บัสบอดี้' : document.getElementById('editBranch').value;
       const method = document.getElementById('editPaymentMethod').value;
       const amount = parseFloat(document.getElementById('editAmount').value);
       const date = document.getElementById('editDate').value;
@@ -2530,10 +3551,13 @@
       }
 
       const recorder = (document.getElementById('editRecorder').value || '').trim();
-      const index = transactions.findIndex(t => t.id === id);
+      const targetList = isBB ? busbodyTransactions : transactions;
+      const targetCollection = isBB ? BUSBODY_CLOUD_COLLECTION : CLOUD_COLLECTION;
+      const index = targetList.findIndex(t => t.id === id);
+
       if (index !== -1) {
         const updatedItem = {
-          ...transactions[index],
+          ...targetList[index],
           type: txType,
           branch: branch,
           method: method,
@@ -2544,24 +3568,30 @@
           recorder: recorder || 'ไม่ระบุ',
           synced: true
         };
-        transactions[index] = updatedItem;
+        targetList[index] = updatedItem;
 
-        safeSetStorage(transactions);
+        if (isBB) {
+          safeSetBusBodyStorage(busbodyTransactions);
+          renderBusBodyDashboard();
+          renderBusBodyHistory();
+        } else {
+          safeSetStorage(transactions);
+          renderDashboard();
+          renderHistoryList();
+        }
         updateCounts();
-        renderDashboard();
-        renderHistoryList();
         closeEditModal();
         showToast('✏️ แก้ไขและซิงก์ขึ้นคลาวด์แล้ว');
 
         // Update in Supabase Cloud
         try {
           const payload = {
-            collection: CLOUD_COLLECTION,
+            collection: targetCollection,
             id: updatedItem.id,
             data: updatedItem,
             updated_at: new Date().toISOString()
           };
-          await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?collection=eq.${CLOUD_COLLECTION}&id=eq.${updatedItem.id}`, {
+          await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?collection=eq.${targetCollection}&id=eq.${updatedItem.id}`, {
             method: 'PATCH',
             headers: cloudHeaders,
             body: JSON.stringify(payload)
@@ -2572,13 +3602,47 @@
       }
     }
 
-    // ================= EXPORT BY BRANCH LOGIC =================
-    function openExportModal() {
+    // ================= EXPORT BY COMPANY / BRANCH LOGIC =================
+    function openExportModal(forceCompany = '') {
+      const compEl = document.getElementById('exportCompanySelect');
+      if (compEl) {
+        if (forceCompany) compEl.value = forceCompany;
+        else compEl.value = (currentNavTab === 'busbody') ? 'busbody' : 'main';
+      }
+      onExportCompanyChange();
       document.getElementById('exportModal').classList.add('active');
+    }
+
+    function openBusBodyExportModal() {
+      const timeSelect = document.getElementById('exportTimeSelect');
+      if (timeSelect) {
+        if (currentBusBodyTimeFilter === 'custom') {
+          timeSelect.value = 'custom';
+          const sEl = document.getElementById('exportStartDate');
+          const eEl = document.getElementById('exportEndDate');
+          const bbStart = document.getElementById('bbDashStartDate');
+          const bbEnd = document.getElementById('bbDashEndDate');
+          if (sEl && bbStart) sEl.value = bbStart.value;
+          if (eEl && bbEnd) eEl.value = bbEnd.value;
+        } else if (['today', 'this_month', 'this_year', 'all'].includes(currentBusBodyTimeFilter)) {
+          timeSelect.value = currentBusBodyTimeFilter;
+        }
+      }
+      openExportModal('busbody');
+    }
+
+    function onExportCompanyChange() {
+      const comp = document.getElementById('exportCompanySelect')?.value || 'main';
+      const branchGroup = document.getElementById('exportBranchGroup');
+      if (branchGroup) {
+        branchGroup.style.display = comp === 'busbody' ? 'none' : 'block';
+      }
       updateExportPreview();
     }
 
     function openExportModalWithBranch(branchId) {
+      const compEl = document.getElementById('exportCompanySelect');
+      if (compEl) compEl.value = 'main';
       const select = document.getElementById('exportBranchSelect');
       if (select) {
         select.value = branchId;
@@ -2597,7 +3661,7 @@
           timeSelect.value = currentTimeFilter;
         }
       }
-      openExportModal();
+      openExportModal('main');
     }
 
     function closeExportModal() {
@@ -2605,17 +3669,20 @@
     }
 
     function getExportFilteredData() {
+      const selectedCompany = document.getElementById('exportCompanySelect')?.value || 'main';
       const selectedBranch = document.getElementById('exportBranchSelect').value;
       const selectedTypeEl = document.getElementById('exportTypeSelect');
       const selectedType = selectedTypeEl ? selectedTypeEl.value : 'ALL';
       const selectedTime = document.getElementById('exportTimeSelect').value;
+
+      const sourceList = selectedCompany === 'busbody' ? busbodyTransactions : transactions;
 
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 
-      return transactions.filter(t => {
+      return sourceList.filter(t => {
         const parts = (t.date || '').split('-');
         const tYear = parseInt(parts[0], 10);
         const tMonth = parseInt(parts[1], 10) - 1;
@@ -2633,18 +3700,23 @@
           else if (end) timeMatch = t.date <= end;
         }
 
-        const branchMatch = matchBranchFilter(t.branch, selectedBranch);
+        const branchMatch = selectedCompany === 'busbody' ? true : matchBranchFilter(t.branch, selectedBranch);
         const typeMatch = selectedType === 'ALL' || getTxType(t) === selectedType;
         return timeMatch && branchMatch && typeMatch;
       });
     }
 
     function updateExportPreview() {
+      const selectedCompany = document.getElementById('exportCompanySelect')?.value || 'main';
       const branch = document.getElementById('exportBranchSelect').value;
       const selectedTime = document.getElementById('exportTimeSelect').value;
       const targetLabel = document.getElementById('exportPreviewTarget');
       if (targetLabel) {
-        targetLabel.innerText = branch === 'ALL' ? 'ทุกสาขา (+ส่วนตัว)' : (branch === 'BIZ_ONLY' ? '5 สาขาธุรกิจ' : branch);
+        if (selectedCompany === 'busbody') {
+          targetLabel.innerText = 'หจก.ดีอาร์.บัสบอดี้';
+        } else {
+          targetLabel.innerText = branch === 'ALL' ? 'ทุกสาขา (+ส่วนตัว)' : (branch === 'BIZ_ONLY' ? '5 สาขาธุรกิจ' : branch);
+        }
       }
 
       const customBox = document.getElementById('exportCustomRangeBox');
@@ -2653,8 +3725,8 @@
         if (selectedTime === 'custom') {
           const sEl = document.getElementById('exportStartDate');
           const eEl = document.getElementById('exportEndDate');
-          const dashStart = document.getElementById('dashStartDate');
-          const dashEnd = document.getElementById('dashEndDate');
+          const dashStart = document.getElementById(selectedCompany === 'busbody' ? 'bbDashStartDate' : 'dashStartDate');
+          const dashEnd = document.getElementById(selectedCompany === 'busbody' ? 'bbDashEndDate' : 'dashEndDate');
           if (sEl && dashStart && dashStart.value && !sEl.value) sEl.value = dashStart.value;
           if (eEl && dashEnd && dashEnd.value && !eEl.value) eEl.value = dashEnd.value;
         }
@@ -2704,6 +3776,7 @@
     }
 
     function executeExcelExport() {
+      const selectedCompany = document.getElementById('exportCompanySelect')?.value || 'main';
       const selectedBranch = document.getElementById('exportBranchSelect').value;
       const selectedTypeEl = document.getElementById('exportTypeSelect');
       const selectedType = selectedTypeEl ? selectedTypeEl.value : 'ALL';
@@ -2750,57 +3823,89 @@
         timeLabel = `ช่วง ${formatThaiShortDate(s)} ถึง ${formatThaiShortDate(e)}`;
       }
 
-      const branchLabel = selectedBranch === 'ALL'
-        ? 'ทุกสาขา_รวมส่วนตัว'
-        : (selectedBranch === 'BIZ_ONLY' ? '5_สาขาธุรกิจ' : selectedBranch);
-      const branchTitle = selectedBranch === 'ALL'
-        ? 'ทุกสาขา (+ส่วนตัว)'
-        : (selectedBranch === 'BIZ_ONLY' ? 'เฉพาะ 5 สาขาธุรกิจ' : selectedBranch);
       const typeTitle = selectedType === 'income' ? 'เฉพาะรายรับ' : (selectedType === 'expense' ? 'เฉพาะรายจ่าย' : 'ทั้งรายรับและรายจ่าย');
 
       let csv = '\uFEFF';
-      csv += `"รายงานสรุปรับ-จ่าย Cash Flow: ${branchTitle} (${typeTitle})"\r\n`;
-      csv += `"ช่วงเวลา: ${timeLabel}"\r\n`;
-      csv += `"รายรับรวม:","${incTotal.toFixed(2)}","โอน:","${incTransfer.toFixed(2)}","สด:","${incCash.toFixed(2)}"\r\n`;
-      csv += `"รายจ่ายรวม:","${expTotal.toFixed(2)}","โอน:","${expTransfer.toFixed(2)}","สด:","${expCash.toFixed(2)}"\r\n`;
-      csv += `"คงเหลือสุทธิ (รับ-จ่าย):","${netTotal.toFixed(2)}","จำนวนรายการ:","${filtered.length} รายการ"\r\n\r\n`;
+      let fileName = '';
+      let toastTitle = '';
 
-      if (selectedBranch === 'ALL' || selectedBranch === 'BIZ_ONLY') {
-        csv += `"สรุปรับ-จ่ายแยกรายสาขา"\r\n`;
-        csv += `สาขา,รายรับ(บาท),รายจ่าย(บาท),คงเหลือสุทธิ(บาท)\r\n`;
-        BRANCHES.filter(b => matchBranchFilter(b.id, selectedBranch)).forEach(b => {
-          const st = branchSummary[b.id];
-          csv += `"${b.id}","${st.inc.toFixed(2)}","${st.exp.toFixed(2)}","${(st.inc - st.exp).toFixed(2)}"\r\n`;
+      if (selectedCompany === 'busbody') {
+        toastTitle = 'หจก.ดีอาร์.บัสบอดี้';
+        csv += `"รายงานสรุปรับ-จ่าย: หจก.ดีอาร์.บัสบอดี้ (${typeTitle})"\r\n`;
+        csv += `"ช่วงเวลา: ${timeLabel}"\r\n`;
+        csv += `"รายรับรวม:","${incTotal.toFixed(2)}","โอน:","${incTransfer.toFixed(2)}","สด:","${incCash.toFixed(2)}"\r\n`;
+        csv += `"รายจ่ายรวม:","${expTotal.toFixed(2)}","โอน:","${expTransfer.toFixed(2)}","สด:","${expCash.toFixed(2)}"\r\n`;
+        csv += `"คงเหลือสุทธิ (รับ-จ่าย):","${netTotal.toFixed(2)}","จำนวนรายการ:","${filtered.length} รายการ"\r\n\r\n`;
+
+        csv += 'วันที่,ประเภท,ช่องทาง,หมวดหมู่,ผู้บันทึก,รายละเอียด,รายรับ(บาท),รายจ่าย(บาท)\r\n';
+        filtered.forEach(t => {
+          const isInc = getTxType(t) === 'income';
+          const cleanNote = (t.note || '').replace(/"/g, '""');
+          const cleanRec = (t.recorder || 'ไม่ระบุ').replace(/"/g, '""');
+          const cleanCat = (t.category || '').replace(/"/g, '""');
+          const amt = Number(t.amount) || 0;
+          csv += `"${t.date}","${isInc ? 'รายรับ' : 'รายจ่าย'}","${t.method}","${cleanCat}","${cleanRec}","${cleanNote}","${isInc ? amt.toFixed(2) : ''}","${!isInc ? amt.toFixed(2) : ''}"\r\n`;
         });
-        csv += `"รวมทั้งหมด","${incTotal.toFixed(2)}","${expTotal.toFixed(2)}","${netTotal.toFixed(2)}"\r\n\r\n`;
-      }
+        fileName = `DR_BusBody_${new Date().toISOString().split('T')[0]}.csv`;
+      } else {
+        const branchLabel = selectedBranch === 'ALL'
+          ? 'ทุกสาขา_รวมส่วนตัว'
+          : (selectedBranch === 'BIZ_ONLY' ? '5_สาขาธุรกิจ' : selectedBranch);
+        const branchTitle = selectedBranch === 'ALL'
+          ? 'ทุกสาขา (+ส่วนตัว)'
+          : (selectedBranch === 'BIZ_ONLY' ? 'เฉพาะ 5 สาขาธุรกิจ' : selectedBranch);
+        toastTitle = branchTitle;
 
-      csv += 'วันที่,ประเภท,สาขา,ช่องทาง,หมวดหมู่,ผู้บันทึก,รายละเอียด,รายรับ(บาท),รายจ่าย(บาท)\r\n';
-      filtered.forEach(t => {
-        const isInc = getTxType(t) === 'income';
-        const cleanNote = (t.note || '').replace(/"/g, '""');
-        const cleanRec = (t.recorder || 'ไม่ระบุ').replace(/"/g, '""');
-        const cleanCat = (t.category || '').replace(/"/g, '""');
-        const amt = Number(t.amount) || 0;
-        csv += `"${t.date}","${isInc ? 'รายรับ' : 'รายจ่าย'}","${t.branch}","${t.method}","${cleanCat}","${cleanRec}","${cleanNote}","${isInc ? amt.toFixed(2) : ''}","${!isInc ? amt.toFixed(2) : ''}"\r\n`;
-      });
+        csv += `"รายงานสรุปรับ-จ่าย Cash Flow: ${branchTitle} (${typeTitle})"\r\n`;
+        csv += `"ช่วงเวลา: ${timeLabel}"\r\n`;
+        csv += `"รายรับรวม:","${incTotal.toFixed(2)}","โอน:","${incTransfer.toFixed(2)}","สด:","${incCash.toFixed(2)}"\r\n`;
+        csv += `"รายจ่ายรวม:","${expTotal.toFixed(2)}","โอน:","${expTransfer.toFixed(2)}","สด:","${expCash.toFixed(2)}"\r\n`;
+        csv += `"คงเหลือสุทธิ (รับ-จ่าย):","${netTotal.toFixed(2)}","จำนวนรายการ:","${filtered.length} รายการ"\r\n\r\n`;
+
+        if (selectedBranch === 'ALL' || selectedBranch === 'BIZ_ONLY') {
+          csv += `"สรุปรับ-จ่ายแยกรายสาขา"\r\n`;
+          csv += `สาขา,รายรับ(บาท),รายจ่าย(บาท),คงเหลือสุทธิ(บาท)\r\n`;
+          BRANCHES.filter(b => matchBranchFilter(b.id, selectedBranch)).forEach(b => {
+            const st = branchSummary[b.id];
+            csv += `"${b.id}","${st.inc.toFixed(2)}","${st.exp.toFixed(2)}","${(st.inc - st.exp).toFixed(2)}"\r\n`;
+          });
+          csv += `"รวมทั้งหมด","${incTotal.toFixed(2)}","${expTotal.toFixed(2)}","${netTotal.toFixed(2)}"\r\n\r\n`;
+        }
+
+        csv += 'วันที่,ประเภท,สาขา,ช่องทาง,หมวดหมู่,ผู้บันทึก,รายละเอียด,รายรับ(บาท),รายจ่าย(บาท)\r\n';
+        filtered.forEach(t => {
+          const isInc = getTxType(t) === 'income';
+          const cleanNote = (t.note || '').replace(/"/g, '""');
+          const cleanRec = (t.recorder || 'ไม่ระบุ').replace(/"/g, '""');
+          const cleanCat = (t.category || '').replace(/"/g, '""');
+          const amt = Number(t.amount) || 0;
+          csv += `"${t.date}","${isInc ? 'รายรับ' : 'รายจ่าย'}","${t.branch}","${t.method}","${cleanCat}","${cleanRec}","${cleanNote}","${isInc ? amt.toFixed(2) : ''}","${!isInc ? amt.toFixed(2) : ''}"\r\n`;
+        });
+        const cleanBranchName = branchLabel.replace(/[\/\s]/g, '_');
+        fileName = `CashFlow_${cleanBranchName}_${new Date().toISOString().split('T')[0]}.csv`;
+      }
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const cleanBranchName = branchLabel.replace(/[\/\s]/g, '_');
-      a.download = `CashFlow_${cleanBranchName}_${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       closeExportModal();
-      showToast(`ดาวน์โหลด Excel ${branchTitle} เรียบร้อย`);
+      showToast(`ดาวน์โหลด Excel ${toastTitle} เรียบร้อย`);
     }
 
-    // BACKUP & RESTORE
+    // BACKUP & RESTORE (BOTH COMPANIES)
     function exportBackupJSON() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(transactions, null, 2));
+      const backupObj = {
+        version: '4.5',
+        exportedAt: new Date().toISOString(),
+        main: transactions,
+        busbody: busbodyTransactions
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj, null, 2));
       const a = document.createElement('a');
       a.href = dataStr;
       a.download = `CashFlow_Backup_${new Date().toISOString().split('T')[0]}.json`;
@@ -2815,18 +3920,31 @@
       const reader = new FileReader();
       reader.onload = function(evt) {
         try {
-          const list = JSON.parse(evt.target.result);
-          if (Array.isArray(list)) {
-            transactions = list;
+          const parsed = JSON.parse(evt.target.result);
+          if (Array.isArray(parsed)) {
+            // Legacy backup (main company only)
+            transactions = parsed;
             safeSetStorage(transactions);
-            updateCounts();
-            renderDashboard();
-            renderHistoryList();
-            closeSettingsModal();
-            showToast('นำเข้าข้อมูลสำเร็จ ' + transactions.length + ' รายการ');
-            // Auto sync to cloud
-            forcePushAllToCloud();
+          } else if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.main)) {
+              transactions = parsed.main;
+              safeSetStorage(transactions);
+            }
+            if (Array.isArray(parsed.busbody)) {
+              busbodyTransactions = parsed.busbody;
+              safeSetBusBodyStorage(busbodyTransactions);
+            }
+          } else {
+            throw new Error('Invalid format');
           }
+          updateCounts();
+          renderDashboard();
+          renderHistoryList();
+          renderBusBodyDashboard();
+          renderBusBodyHistory();
+          closeSettingsModal();
+          showToast(`นำเข้าข้อมูลสำเร็จ (บริษัทหลัก ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} รายการ)`);
+          forcePushAllToCloud();
         } catch(err) {
           alert('ไฟล์ไม่ถูกต้อง');
         }
@@ -2848,11 +3966,19 @@
         { id: 's8', type: 'expense', date: today, branch: 'สาขาระยอง', method: 'เงินโอน', amount: 4500, category: 'ค่าน้ำมันเชื้อเพลิง', note: 'รับส่งงานนิคม' },
         { id: 's9', type: 'expense', date: today, branch: 'ส่วนตัว', method: 'เงินโอน', amount: 1500, category: 'ค่าใช้จ่ายส่วนตัว', note: 'ของใช้ส่วนตัว' }
       ];
+      busbodyTransactions = [
+        { id: 'bbs1', company: 'หจก.ดีอาร์.บัสบอดี้', branch: 'หจก.ดีอาร์.บัสบอดี้', type: 'income', date: today, method: 'เงินโอน', amount: 185000, category: 'ค่าประกอบรถบัส / ปรับปรุงรถ', note: 'งวดงานประกอบตัวถังรถบัส' },
+        { id: 'bbs2', company: 'หจก.ดีอาร์.บัสบอดี้', branch: 'หจก.ดีอาร์.บัสบอดี้', type: 'expense', date: today, method: 'เงินโอน', amount: 42000, category: 'ค่าวัสดุ / เหล็ก / อะไหล่ตัวถัง', note: 'สั่งเหล็กโครงตัวถัง' },
+        { id: 'bbs3', company: 'หจก.ดีอาร์.บัสบอดี้', branch: 'หจก.ดีอาร์.บัสบอดี้', type: 'expense', date: today, method: 'เงินสด', amount: 15000, category: 'ค่าแรงช่าง / เงินเดือน / เงินสัปดาห์', note: 'เบิกค่าแรงช่างประจำสัปดาห์' }
+      ];
       safeSetStorage(transactions);
+      safeSetBusBodyStorage(busbodyTransactions);
       updateCounts();
       try {
         renderDashboard();
         renderHistoryList();
+        renderBusBodyDashboard();
+        renderBusBodyHistory();
       } catch(e) {
         console.warn('Initial render error:', e);
       }
@@ -2863,22 +3989,34 @@
     }
 
     async function clearAllData() {
-      if (confirm('คุณแน่ใจว่าต้องการลบข้อมูลทั้งหมด? (ข้อมูลบนคลาวด์จะถูกลบทั้งหมด)')) {
+      if (confirm('คุณแน่ใจว่าต้องการลบข้อมูลทั้งหมดทั้ง 2 บริษัท? (ข้อมูลบนคลาวด์จะถูกลบทั้งหมด)')) {
         transactions.forEach(t => { if (t && t.id) markIdDeleted(t.id); });
+        busbodyTransactions.forEach(t => { if (t && t.id) markIdDeleted(t.id); });
         transactions = [];
         memoryStorage = [];
+        busbodyTransactions = [];
+        busbodyMemoryStorage = [];
         safeSetStorage([]);
+        safeSetBusBodyStorage([]);
         updateCounts();
         renderDashboard();
         renderHistoryList();
+        renderBusBodyDashboard();
+        renderBusBodyHistory();
         closeSettingsModal();
         showToast('ลบข้อมูลทั้งหมดแล้ว');
 
         try {
-          await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?collection=eq.${CLOUD_COLLECTION}`, {
-            method: 'DELETE',
-            headers: cloudHeaders
-          });
+          await Promise.all([
+            fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?collection=eq.${CLOUD_COLLECTION}`, {
+              method: 'DELETE',
+              headers: cloudHeaders
+            }),
+            fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?collection=eq.${BUSBODY_CLOUD_COLLECTION}`, {
+              method: 'DELETE',
+              headers: cloudHeaders
+            })
+          ]);
         } catch(err) {
           console.warn('Clear cloud failed:', err);
         }
