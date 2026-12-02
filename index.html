@@ -974,7 +974,7 @@
     
     <!-- TABS NAVIGATION -->
     <div class="nav-tabs">
-      <button type="button" class="nav-tab active" id="tabBtnEntry" onclick="switchNavTab('entry')">➕ ลงรายการ</button>
+      <button type="button" class="nav-tab active" id="tabBtnEntry" onclick="switchNavTab('entry')">🚌 ดาวรุ่งทราเวล</button>
       <button type="button" class="nav-tab" id="tabBtnDash" onclick="switchNavTab('dash')">📊 สรุปยอด</button>
       <button type="button" class="nav-tab" id="tabBtnHist" onclick="switchNavTab('hist')">📋 ประวัติ (<span id="histCount">0</span>)</button>
       <button type="button" class="nav-tab" id="tabBtnBusBody" onclick="switchNavTab('busbody')">🏭 ดีอาร์.บัสบอดี้ (<span id="bbHistCount">0</span>)</button>
@@ -1634,7 +1634,7 @@
       <div class="form-group">
         <label class="form-label">เลือกบริษัท *</label>
         <select id="exportCompanySelect" onchange="onExportCompanyChange()" class="form-select" style="font-size: 14px; padding: 10px 12px; font-weight: 700; color: #3730a3;">
-          <option value="main">🏢 บริษัทหลัก (5 สาขา + ส่วนตัว)</option>
+          <option value="main">🚌 ดาวรุ่งทราเวล (5 สาขา + ส่วนตัว)</option>
           <option value="busbody">🏭 หจก.ดีอาร์.บัสบอดี้</option>
         </select>
       </div>
@@ -1730,7 +1730,7 @@
       </div>
 
       <div style="font-size: 13px; color: #475569; margin-bottom: 16px; line-height: 1.7;">
-        🏢 บริษัทหลัก (สาขา): <strong id="storageItemCount">0</strong> รายการ<br>
+        🚌 ดาวรุ่งทราเวล (สาขา): <strong id="storageItemCount">0</strong> รายการ<br>
         🏭 หจก.ดีอาร์.บัสบอดี้: <strong id="bbStorageItemCount">0</strong> รายการ
       </div>
 
@@ -2077,13 +2077,13 @@
         if (badge) {
           const now = new Date();
           const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-          badge.innerHTML = `<span class="status-dot"></span> <span>คลาวด์ออนไลน์ • บริษัทหลัก ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} • ${timeStr}</span>`;
+          badge.innerHTML = `<span class="status-dot"></span> <span>คลาวด์ออนไลน์ • ดาวรุ่งทราเวล ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} • ${timeStr}</span>`;
           badge.className = 'cloud-status-pill';
           badge.title = `ซิงก์ล่าสุด: ${timeStr}`;
         }
 
         if (showToastFeedback) {
-          showToast(`✅ ซิงก์แล้ว: บริษัทหลัก ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} รายการ`);
+          showToast(`✅ ซิงก์แล้ว: ดาวรุ่งทราเวล ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} รายการ`);
         }
       } catch (err) {
         console.warn('Cloud sync error, fallback to local:', err);
@@ -3943,7 +3943,7 @@
           renderBusBodyDashboard();
           renderBusBodyHistory();
           closeSettingsModal();
-          showToast(`นำเข้าข้อมูลสำเร็จ (บริษัทหลัก ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} รายการ)`);
+          showToast(`นำเข้าข้อมูลสำเร็จ (ดาวรุ่งทราเวล ${transactions.length} | ดีอาร์.บัสบอดี้ ${busbodyTransactions.length} รายการ)`);
           forcePushAllToCloud();
         } catch(err) {
           alert('ไฟล์ไม่ถูกต้อง');
